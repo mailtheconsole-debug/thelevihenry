@@ -5,7 +5,7 @@
 // and is authoritative: it corrects the price/label/end or hides the bar. The course page has its own,
 // bigger sale banner, and the post-purchase page doesn't need one, so the bar stays off those two.
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
-const skip = ['/remote-sdr-training', '/welcome'].includes(path);
+const skip = ['/remote-sdr-training', '/welcome', '/build-with-ai', '/build-with-ai/thank-you'].includes(path);
 
 // The current sale, known at build time so the bar can render on first paint. The live Academy offer
 // (fetched in the script below) overrides these values or hides the bar, and the baked end time also

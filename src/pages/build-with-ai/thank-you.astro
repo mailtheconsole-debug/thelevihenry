@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import Lines from '../../components/Lines.astro';
+
+// "You're in" page for Build With AI. Each Paystack payment page redirects here with
+// ?plan=early|solo|duo; the script reads the plan, fires the Meta Purchase event once
+// per visit (sessionStorage guard) and does nothing for a missing or unknown plan.
+// noindex: not for search.
+
+// Attendee WhatsApp group invite link.
+const WHATSAPP_GROUP = 'https://chat.whatsapp.com/K3cOtBIYV7R19VbcL8EreS?s=cl&p=i&iam=2';
+
+// Prefilled Google Calendar event: Dec 12, 2026, 6:00 to 8:30pm WAT (17:00 to 19:30 UTC).
+const calendarUrl =
+  'https://calendar.google.com/calendar/render?' +
+  new URLSearchParams({
+    action: 'TEMPLATE',
+    text: 'Build With AI (Live)',
+    dates: '20261212T170000Z/20261212T193000Z',
+    details:
+      'Live webinar with Levi Henry. The live link is sent to your email and WhatsApp before the session. The replay is only for people who attend live.',
+  }).toString();
+---
+
+<Base
+  title="You're in | Build With AI"
+  description="Your seat for Build With AI is confirmed. Saturday, December 12, 6pm WAT."
+  noindex={true}
+>
+  <header class="sticky top-0 z-40 border-b border-line bg-ivory/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
+      <a href="/" aria-label="Levi Henry Group home">
+        <img src="/assets/brand/logo-horizontal.png" alt="Levi Henry Group" width="2232" height="955" class="h-8 w-auto sm:h-9" />
+      </a>
+      <span class="font-sans text-sm font-semibold text-navy-600">Build With AI</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Confirmation -->
+    <section class="hero-band relative overflow-hidden border-b border-line">
+      <div class="relative z-[1] mx-auto max-w-2xl px-6 py-16 text-center lg:py-20">
+        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 ring-1 ring-brand/30" data-reveal>
+          <svg class="text-brand" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+        </span>
+        <h1 class="mt-6 font-serif text-[2.4rem] font-medium leading-[1.08] tracking-tight text-navy sm:text-5xl" data-reveal>You're in.</h1>
+        <p class="mt-5 text-lg leading-relaxed text-ink-soft" data-reveal>Your seat for <strong class="font-semibold text-navy">Build With AI</strong> is confirmed.</p>
+
+        <dl class="mx-auto mt-8 grid max-w-md overflow-hidden rounded-xl border border-line bg-paper-raised text-left" data-reveal>
+          <div class="grid grid-cols-[6.5rem_1fr] gap-3 px-5 py-3.5">
+            <dt class="font-sans text-xs font-bold uppercase tracking-[0.15em] text-navy-600 pt-0.5">Date</dt>
+            <dd class="text-ink">Saturday, December 12</dd>
+          </div>
+          <div class="grid grid-cols-[6.5rem_1fr] gap-3 border-t border-line px-5 py-3.5">
+            <dt class="font-sans text-xs font-bold uppercase tracking-[0.15em] text-navy-600 pt-0.5">Time</dt>
+            <dd class="text-ink">6pm WAT</dd>
+          </div>
+          <div class="grid grid-cols-[6.5rem_1fr] gap-3 border-t border-line px-5 py-3.5">
+            <dt class="font-sans text-xs font-bold uppercase tracking-[0.15em] text-navy-600 pt-0.5">Live link</dt>
+            <dd class="text-ink">Will be sent to your email and WhatsApp</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Three things to do now -->
+    <section class="border-b border-line bg-paper">
+      <div class="mx-auto max-w-3xl px-6 py-14 lg:py-16">
+        <h2 class="font-serif text-2xl font-medium leading-tight tracking-tight text-navy sm:text-3xl" data-reveal>Three things to do now</h2>
+        <ol class="mt-8 overflow-hidden rounded-xl border border-line">
+          <li class="flex gap-4 bg-paper-raised px-5 py-6 sm:px-6">
+            <span class="font-serif text-xl font-medium leading-none text-brand">01</span>
+            <div class="flex-1">
+              <p class="font-serif text-lg font-medium text-navy">Join the WhatsApp group for reminders</p>
+              <a href={WHATSAPP_GROUP} target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-sm px-6 py-3.5 font-sans text-sm font-semibold text-white transition hover:brightness-110 sm:w-auto" style="background-color:#128C7E">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.33 4.95L2 22l5.3-1.38a9.9 9.9 0 004.74 1.2h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7A9.82 9.82 0 0012.04 2zm5.8 14.04c-.24.68-1.42 1.3-1.95 1.34-.5.05-.96.24-3.23-.67-2.73-1.08-4.45-3.88-4.58-4.06-.13-.18-1.1-1.46-1.1-2.79 0-1.33.7-1.98.94-2.25.25-.27.54-.34.72-.34.18 0 .36 0 .52.01.17.01.39-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.72 1.19 1.55 1.93 1.06.95 1.96 1.24 2.23 1.38.27.14.43.12.6-.07.17-.18.69-.8.87-1.08.18-.27.37-.22.6-.13.24.09 1.5.71 1.76.84.27.14.44.2.5.31.07.11.07.63-.17 1.31z" /></svg>
+                Join the WhatsApp group
+              </a>
+            </div>
+          </li>
+          <li class="flex gap-4 border-t border-line bg-paper-raised px-5 py-6 sm:px-6">
+            <span class="font-serif text-xl font-medium leading-none text-brand">02</span>
+            <div class="flex-1">
+              <p class="font-serif text-lg font-medium text-navy">Add the session to your calendar</p>
+              <a href={calendarUrl} target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-sm border-2 border-navy px-6 py-3 font-sans text-sm font-semibold text-navy transition hover:bg-navy hover:text-white sm:w-auto">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                Add to Google Calendar
+              </a>
+            </div>
+          </li>
+          <li class="flex gap-4 border-t border-line bg-paper-raised px-5 py-6 sm:px-6">
+            <span class="font-serif text-xl font-medium leading-none text-brand">03</span>
+            <div class="flex-1">
+              <p class="font-serif text-lg font-medium text-navy">Think of one thing you'd love to build with AI</p>
+              <p class="mt-1 text-[0.97rem] leading-relaxed text-ink-soft">Bring it, because I'll take a few live.</p>
+            </div>
+          </li>
+        </ol>
+
+        <p class="mt-8 text-[1.02rem] leading-relaxed text-ink-soft" data-reveal><Lines text="The replay is only for people who attend live. See you on the 12th." /></p>
+        <p class="mt-4 font-serif text-xl font-medium text-navy" data-reveal>Levi</p>
+      </div>
+    </section>
+
+    <section class="border-b border-line">
+      <div class="mx-auto max-w-3xl px-6 py-10 text-center">
+        <p class="text-sm text-ink-soft">
+          Any trouble with your payment? Email
+          <a href="mailto:levi@thelevihenry.com" class="font-semibold text-navy underline underline-offset-2">levi@thelevihenry.com</a>
+          with the email you paid with.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 bg-ink-black text-white/60">
+    <div class="mx-auto flex max-w-6xl flex-col items-center gap-3 px-6 py-8 text-center text-xs sm:flex-row sm:justify-between sm:text-left">
+      <span>&copy; <span data-year></span> Levi Henry Group. All rights reserved.</span>
+      <span class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+        <a href="/privacy" class="transition hover:text-white">Privacy</a>
+        <a href="/terms" class="transition hover:text-white">Terms</a>
+      </span>
+    </div>
+  </footer>
+
+  <script is:inline>
+    // Meta Purchase, once per visit. Plan comes from the Paystack redirect URL.
+    (function () {
+      var values = { early: 20000, solo: 30000, duo: 40000 };
+      var plan = new URLSearchParams(window.location.search).get('plan');
+      var value = Object.prototype.hasOwnProperty.call(values, plan) ? values[plan] : 0;
+      if (!value || typeof window.fbq !== 'function') return;
+      var KEY = 'bwa_purchase_tracked';
+      try {
+        if (sessionStorage.getItem(KEY)) return;
+      } catch (e) {}
+      window.fbq('track', 'Purchase', { content_name: 'Build With AI', value: value, currency: 'NGN' });
+      try {
+        sessionStorage.setItem(KEY, plan);
+      } catch (e) {}
+    })();
+  </script>
+</Base>
