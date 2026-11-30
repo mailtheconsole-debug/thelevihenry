@@ -206,6 +206,20 @@ const STEPS = [
       "Levi",
     ],
   },
+  {
+    step: 13,
+    recDay: "Mon Nov 30 (evening last call, manual send to all)",
+    subject: "A few hours left, then ₦30k is gone for good",
+    preview: "The lowest this course will ever be.",
+    paras: [
+      "Hi {{first_name}},",
+      "This is the last call. At 11:59pm tonight, Black Friday pricing ends.",
+      "The Remote SDR course goes back to ₦60,000, and climbs to ₦100,000 once the founding spots fill. ₦30,000 is the lowest this course will ever be, and after tonight it is gone for good.",
+      "You have a few hours. If a remote sales role is something you actually want, take it now while it is half price. After tonight you pay double, or more, for the exact same course.",
+      `👉 <a href="${COURSE_LINK}?utm_source=email&utm_medium=email&utm_campaign=blackfriday&utm_content=ext-lastcall">Join before midnight</a>`,
+      "Levi",
+    ],
+  },
 ];
 
 function getStep(n) {
