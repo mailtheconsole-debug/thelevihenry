@@ -73,6 +73,14 @@ const promo = !!(listNgn && listNgn > ngn);
         <input name="whatsapp" type="tel" required autocomplete="tel" inputmode="tel" maxlength="20" placeholder="080XXXXXXXX" class="w-full rounded-sm border border-line px-3 py-2.5 text-base outline-none focus:border-navy" />
         <span class="mt-1 block text-xs text-ink-faint">For your login details and help if your payment runs into trouble.</span>
       </label>
+      <div data-coupon>
+        <button type="button" data-coupon-toggle class="font-sans text-sm font-semibold text-navy underline-offset-4 hover:underline">Have a coupon code?</button>
+        <div data-coupon-box hidden class="flex gap-2">
+          <input name="coupon" data-coupon-input autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Coupon code" aria-label="Coupon code" class="min-w-0 flex-1 rounded-sm border border-line px-3 py-2.5 font-mono text-base uppercase outline-none focus:border-navy" />
+          <button type="button" data-coupon-apply class="shrink-0 rounded-sm border border-navy px-4 font-sans text-sm font-semibold text-navy hover:bg-navy hover:text-white">Apply</button>
+        </div>
+        <p data-coupon-msg class="mt-1.5 hidden text-sm font-medium" role="status"></p>
+      </div>
       <p data-error class="hidden text-sm font-medium text-red-700" role="alert"></p>
       <button type="submit" data-pay class="btn-primary w-full rounded-sm px-6 py-3.5 font-sans text-sm font-semibold text-white disabled:opacity-60">
         Pay <span data-pay-amount>{naira(ngn)}</span> securely
@@ -138,6 +146,9 @@ const promo = !!(listNgn && listNgn > ngn);
     // The naira price actually charged. Starts at the server-rendered fallback and is
     // replaced by the Academy's live offer whenever that fetch succeeds.
     let currentNgn = ngn;
+    // An applied coupon code: what it was checked for, and the price with it (naira payments only).
+    let coupon: { code: string; priceNgn: number; wasNgn: number } | null = null;
+    const payNgn = () => (coupon && coupon.priceNgn < currentNgn ? coupon.priceNgn : currentNgn);
 
     // Currency: naira for visitors in Nigeria, dollars elsewhere (only when a dollar price exists).
     let currency: 'NGN' | 'USD' = 'NGN';
@@ -146,7 +157,7 @@ const promo = !!(listNgn && listNgn > ngn);
       root.querySelectorAll<HTMLElement>('[data-price-ngn]').forEach((el) => (el.hidden = currency !== 'NGN'));
       root.querySelectorAll<HTMLElement>('[data-price-usd]').forEach((el) => (el.hidden = currency !== 'USD'));
       root.querySelectorAll<HTMLButtonElement>('.cur').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cur === currency)));
-      payAmount.textContent = currency === 'USD' && usd ? '$' + usd.toLocaleString('en-US') : naira(currentNgn);
+      payAmount.textContent = currency === 'USD' && usd ? '$' + usd.toLocaleString('en-US') : naira(payNgn());
     };
 
     // A sale's end, written the way people say it: "Monday 23 November, 11:59pm".
@@ -176,7 +187,7 @@ const promo = !!(listNgn && listNgn > ngn);
       const crossed = sale ? sale.wasNgn : regular;
       const showPromo = sale ? true : launchActive && regular > currentNgn;
       if (priceMain) priceMain.textContent = naira(currentNgn);
-      if (currency === 'NGN') payAmount.textContent = naira(currentNgn);
+      if (currency === 'NGN') payAmount.textContent = naira(payNgn());
       if (priceRegular) { priceRegular.textContent = naira(crossed); priceRegular.hidden = !showPromo; }
       if (priceTag) {
         const pct = sale ? Math.round((1 - sale.priceNgn / sale.wasNgn) * 100) : 0;
@@ -206,7 +217,7 @@ const promo = !!(listNgn && listNgn > ngn);
           if (left <= 0) {
             window.clearInterval(saleTimer);
             currentNgn = sale.wasNgn;
-            if (currency === 'NGN') payAmount.textContent = naira(currentNgn);
+            if (currency === 'NGN') payAmount.textContent = naira(payNgn());
             if (launchCount) launchCount.hidden = true;
             fetchOffer();
             return;
@@ -249,6 +260,53 @@ const promo = !!(listNgn && listNgn > ngn);
 
     const showError = (m: string) => { err.textContent = m; err.classList.toggle('hidden', !m); };
 
+    // Coupon codes: checked with the Academy (which also checks them again when the payment comes in).
+    const couponBox = root.querySelector('[data-coupon-box]') as HTMLElement;
+    const couponToggle = root.querySelector('[data-coupon-toggle]') as HTMLElement;
+    const couponInput = root.querySelector('[data-coupon-input]') as HTMLInputElement;
+    const couponMsg = root.querySelector('[data-coupon-msg]') as HTMLElement;
+    const showCouponBox = () => { couponBox.hidden = false; couponToggle.hidden = true; };
+    const couponNote = (m: string, good = false) => {
+      couponMsg.textContent = m;
+      couponMsg.classList.toggle('hidden', !m);
+      couponMsg.classList.toggle('text-green-700', good);
+      couponMsg.classList.toggle('text-red-700', !good);
+    };
+    const checkCoupon = async (): Promise<boolean> => {
+      const code = couponInput.value.trim().toUpperCase().replace(/\s+/g, '');
+      if (!code) { coupon = null; couponNote(''); setCurrency(currency); return true; }
+      const email = String(new FormData(form).get('email') ?? '').trim().toLowerCase();
+      try {
+        const res = await fetch('https://learn.thelevihenry.com/api/coupons/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, course, email }),
+        });
+        const r = await res.json().catch(() => ({}));
+        if (r && r.ok && typeof r.priceNgn === 'number') {
+          coupon = { code: r.code, priceNgn: r.priceNgn, wasNgn: r.wasNgn };
+          couponNote(`Code ${r.code} applied: ${naira(r.priceNgn)} instead of ${naira(r.wasNgn)}.`, true);
+          setCurrency('NGN');
+          return true;
+        }
+        coupon = null;
+        couponNote((r && r.message) || "That code isn't valid. Check it and try again.");
+      } catch {
+        coupon = null;
+        couponNote("We couldn't check that code. Check your connection and try again.");
+      }
+      setCurrency(currency);
+      return false;
+    };
+    couponToggle.addEventListener('click', () => { showCouponBox(); couponInput.focus(); });
+    root.querySelector('[data-coupon-apply]')?.addEventListener('click', () => { checkCoupon(); });
+    couponInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkCoupon(); } });
+    couponInput.addEventListener('input', () => { if (coupon) { coupon = null; couponNote(''); setCurrency(currency); } });
+    // A link with ?coupon=CODE fills the code in (it's checked when the form opens, and again before paying).
+    let couponFromLink = '';
+    try { couponFromLink = (new URLSearchParams(location.search).get('coupon') || '').trim().slice(0, 30); } catch {}
+    if (couponFromLink) { couponInput.value = couponFromLink.toUpperCase(); showCouponBox(); }
+
     root.querySelector('[data-open]')?.addEventListener('click', () => {
       showError('');
       form.hidden = false;
@@ -256,6 +314,7 @@ const promo = !!(listNgn && listNgn > ngn);
       dialog.showModal();
       loadPaystack().catch(() => {});
       fetchOffer(); // refresh the amount right before payment
+      if (couponInput.value.trim() && !coupon) checkCoupon();
     });
     root.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
 
@@ -269,6 +328,12 @@ const promo = !!(listNgn && listNgn > ngn);
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showError('Check your email address.');
       if (whatsapp.replace(/\D/g, '').length < 10) return showError('Add a valid WhatsApp number so we can reach you.');
       showError('');
+      if (couponInput.value.trim()) {
+        pay.disabled = true;
+        const good = await checkCoupon();
+        pay.disabled = false;
+        if (!good) return showError('Fix or remove the coupon code to continue.');
+      }
 
       // One shared event id so the browser InitiateCheckout and the server (Conversions API)
       // event de-duplicate into one in Meta. Also read the Meta cookies so the server event
@@ -316,7 +381,7 @@ const promo = !!(listNgn && listNgn > ngn);
         pay.disabled = false;
         return showError("Payment couldn't load. Check your connection and try again.");
       }
-      const amount = currency === 'USD' && usd ? Math.round(usd * 100) : Math.round(currentNgn * 100);
+      const amount = currency === 'USD' && usd ? Math.round(usd * 100) : Math.round(payNgn() * 100);
       // Paystack opens its own window on top; step our form out of the way while it's up.
       dialog.close();
       const reopen = () => { pay.disabled = false; if (!dialog.open) dialog.showModal(); };
@@ -329,6 +394,7 @@ const promo = !!(listNgn && listNgn > ngn);
         phone: whatsapp,
         metadata: {
           course,
+          ...(coupon && currency === 'NGN' ? { coupon: coupon.code } : {}),
           full_name: name,
           whatsapp,
           // Passed through Paystack so the Academy's charge.success webhook can attach them to
