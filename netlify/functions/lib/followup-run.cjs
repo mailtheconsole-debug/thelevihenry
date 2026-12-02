@@ -69,16 +69,33 @@ function buildReport(leads) {
 // report are untouched. To lift the pause early, set NURTURE_RESUME_NOW=1 in Netlify.
 const NURTURE_RESUME_AT = Date.parse("2026-12-01T00:00:00Z");
 
+// Cap: a lead gets at most 3 nurture emails a week. The sequence is front-loaded (steps on
+// days 0-6 would otherwise mail every day), so we gate SENDING to three weekdays. On the
+// other four days the loop sends nothing, which caps every lead at 3/week no matter where
+// they are in the sequence. Days are Mon/Thu/Sat in WAT (UTC+1, no DST). The send still
+// fires at whatever hour the external scheduler calls the function. Force a one-off send on
+// an off day with NURTURE_SEND_NOW=1.
+const SEND_WEEKDAYS_WAT = new Set([1, 4, 6]); // 0=Sun .. 6=Sat -> Mon, Thu, Sat
+
+function isNurtureSendDay(now = new Date()) {
+  if (process.env.NURTURE_SEND_NOW === "1") return true;
+  const watDay = new Date(now.getTime() + 60 * 60 * 1000).getUTCDay();
+  return SEND_WEEKDAYS_WAT.has(watDay);
+}
+
 async function sendDue(leads, { cap = Infinity } = {}) {
   let emailsSent = 0;
   let whatsappDue = 0;
   let remaining = 0;
   const emailed = []; // addresses mailed this run, so another sequence can skip them today
 
-  const paused = Date.now() < NURTURE_RESUME_AT && process.env.NURTURE_RESUME_NOW !== "1";
+  const pausedWindow = Date.now() < NURTURE_RESUME_AT && process.env.NURTURE_RESUME_NOW !== "1";
+  // Skip email sends during the (expired) pause window, and on any day that is not one of
+  // the three weekly send days. WhatsApp follow-ups and the report are unaffected.
+  const skipEmails = pausedWindow || !isNurtureSendDay();
 
   for (const lead of leads) {
-    if (paused) {
+    if (skipEmails) {
       // Still surface WhatsApp follow-ups to Levi, but send no onboarding emails.
       if (lead.status === "active" && lead.whatsapp && nextDueWhatsApp(lead)) whatsappDue++;
       continue;
