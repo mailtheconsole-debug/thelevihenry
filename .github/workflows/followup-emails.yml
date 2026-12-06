@@ -34,9 +34,14 @@ jobs:
             echo "FOLLOWUP_KEY secret is not set. Add it in repo Settings -> Secrets and variables -> Actions."
             exit 1
           fi
+          # A manual "Run workflow" click pushes today's due emails even on an off day
+          # (?now=1); the daily schedule keeps the Mon/Thu/Sat gate.
+          url="https://thelevihenry.com/.netlify/functions/followup-send-background"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then url="$url?now=1"; fi
+          echo "Calling $url"
           code=$(curl -s -S -m 60 -o /tmp/followup.out -w "%{http_code}" \
             -H "x-followup-key: $FOLLOWUP_KEY" \
-            "https://thelevihenry.com/.netlify/functions/followup-send-background")
+            "$url")
           echo "HTTP $code"
           echo "Response: $(cat /tmp/followup.out)"
           # Background functions answer with 202 (accepted); the send runs after.
