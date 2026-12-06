@@ -183,22 +183,24 @@ const EMAIL_STEPS = [
 
 // Year-end sequence (started Dec 6 2026, Levi-approved copy). Every email GIVES one useful
 // thing and keeps the course to a P.S. A lead joins once they have had all of steps 1-12:
-// first email 13 (the day after their last email), then the CALENDAR below, every 2 days
+// first email 13 (the day after their last email), then the CALENDAR below, daily
 // to Dec 31, everyone on the same email the same day (Levi, Dec 6). If a lead misses a date
 // (daily cap, joined late) they get the latest dated email next run, never a backlog.
 // Dec 24: no nurture email at all. Dec 25: every active lead gets only the Christmas email.
 const PHASE2_ENTRY_GAP_DAYS = 1;
 const YEAR_END_CALENDAR = [
-  ["2026-12-08", 14],
-  ["2026-12-10", 15],
-  ["2026-12-12", 16],
-  ["2026-12-14", 18],
-  ["2026-12-16", 19],
-  ["2026-12-18", 20],
-  ["2026-12-20", 21],
-  ["2026-12-22", 22],
-  ["2026-12-27", 23],
-  ["2026-12-29", 24],
+  // DAILY from Dec 7 (Levi, Dec 6: "since it's giving not asking").
+  ["2026-12-07", 14],
+  ["2026-12-08", 15],
+  ["2026-12-09", 16],
+  ["2026-12-10", 18],
+  ["2026-12-11", 19],
+  ["2026-12-12", 20],
+  ["2026-12-13", 21],
+  ["2026-12-14", 22],
+  ["2026-12-15", 23],
+  ["2026-12-16", 24],
+  // Dec 17-23 and Dec 26-30: 12 new emails go here once Levi approves them.
   ["2026-12-31", 17],
 ];
 const NO_SEND_DATES = new Set(["2026-12-24"]);

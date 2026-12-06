@@ -87,7 +87,7 @@ const NURTURE_RESUME_AT = Date.parse("2026-12-01T00:00:00Z");
 // Who goes first when the cap bites: leads still in steps 1-12, newest sign-up first, then
 // year-end leads, longest since their last email first.
 const DEFAULT_DAILY_CAP = 60;
-const MAX_PER_7_DAYS = 4; // raised from 3 on Dec 6: the year-end calendar mails every 2 days
+const MAX_PER_7_DAYS = 7; // Dec 6: year-end emails go out daily (Levi), so no weekly limit below one a day
 
 function dailyCap() {
   const n = Number(process.env.NURTURE_DAILY_CAP);
