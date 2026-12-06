@@ -77,22 +77,30 @@ const NURTURE_RESUME_AT = Date.parse("2026-12-01T00:00:00Z");
 // an off day with NURTURE_SEND_NOW=1.
 const SEND_WEEKDAYS_WAT = new Set([1, 4, 6]); // 0=Sun .. 6=Sat -> Mon, Thu, Sat
 
+// Levi's check inbox. Every run that sends nurture emails also sends this address one copy
+// of each email that went out (rendered for this address, same subject), so a copy landing
+// here means the run really sent. It is mailed even after it finishes the sequence itself.
+const MONITOR_EMAIL = "sonofrengoku@gmail.com";
+
 function isNurtureSendDay(now = new Date()) {
   if (process.env.NURTURE_SEND_NOW === "1") return true;
   const watDay = new Date(now.getTime() + 60 * 60 * 1000).getUTCDay();
   return SEND_WEEKDAYS_WAT.has(watDay);
 }
 
-async function sendDue(leads, { cap = Infinity } = {}) {
+// `force` sends today even on an off day (key-gated manual push from the background
+// function's ?now=1). `monitor` mails MONITOR_EMAIL a copy of each step sent this run.
+async function sendDue(leads, { cap = Infinity, force = false, monitor = false } = {}) {
   let emailsSent = 0;
   let whatsappDue = 0;
   let remaining = 0;
   const emailed = []; // addresses mailed this run, so another sequence can skip them today
+  const stepsSent = new Map(); // step number -> step, for the monitor copies
 
   const pausedWindow = Date.now() < NURTURE_RESUME_AT && process.env.NURTURE_RESUME_NOW !== "1";
   // Skip email sends during the (expired) pause window, and on any day that is not one of
   // the three weekly send days. WhatsApp follow-ups and the report are unaffected.
-  const skipEmails = pausedWindow || !isNurtureSendDay();
+  const skipEmails = !force && (pausedWindow || !isNurtureSendDay());
 
   for (const lead of leads) {
     if (skipEmails) {
@@ -118,6 +126,7 @@ async function sendDue(leads, { cap = Infinity } = {}) {
             await putLead(lead);
             emailsSent++;
             emailed.push(lead.email);
+            stepsSent.set(step.step, step);
           } catch (e) {
             console.error("followup: could not stamp email", lead.email, e);
           }
@@ -128,7 +137,30 @@ async function sendDue(leads, { cap = Infinity } = {}) {
     if (lead.whatsapp && nextDueWhatsApp(lead)) whatsappDue++;
   }
 
+  if (monitor && stepsSent.size) await sendMonitorCopies(leads, stepsSent, emailed);
+
   return { emailsSent, whatsappDue, remaining, emailed };
+}
+
+// One copy per step sent this run, skipping any step the monitor address got for real.
+async function sendMonitorCopies(leads, stepsSent, emailed) {
+  const own = leads.find((l) => (l.email || "").toLowerCase() === MONITOR_EMAIL) || {
+    email: MONITOR_EMAIL,
+    name: "",
+  };
+  const gotReal = emailed.some((e) => (e || "").toLowerCase() === MONITOR_EMAIL);
+  const unsubUrl = own.unsubToken
+    ? `${SITE}/.netlify/functions/followup-unsub?token=${own.unsubToken}`
+    : SITE;
+  for (const step of [...stepsSent.values()].sort((a, b) => a.step - b.step)) {
+    if (gotReal && (own.emailsSent || []).includes(step.step)) continue;
+    try {
+      const { subject, html } = renderEmail(step, own, unsubUrl);
+      await sendEmail({ to: MONITOR_EMAIL, subject, html });
+    } catch (e) {
+      console.error("followup: monitor copy failed", step.step, e);
+    }
+  }
 }
 
 // Nudge Levi to run today's WhatsApp follow-ups, with a direct link to the worklist.

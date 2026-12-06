@@ -34,7 +34,10 @@ exports.handler = async (event) => {
     return { statusCode: 200, body: "no store" };
   }
 
-  const { emailsSent, whatsappDue, emailed } = await sendDue(leads);
+  // ?now=1 (still key-gated) pushes today's due emails even on an off day. Every run also
+  // mails the monitor inbox a copy of what went out.
+  const force = q.now === "1" || q.now === "true";
+  const { emailsSent, whatsappDue, emailed } = await sendDue(leads, { force, monitor: true });
 
   // Masterclass sequence (date-based). Gated internally by MASTERCLASS_SEQUENCE_LIVE, so
   // this is a no-op until that env var is set. Skips anyone already mailed this run.
