@@ -187,7 +187,9 @@ const EMAIL_STEPS = [
 // one useful thing and keeps the course to a P.S. Add new emails to the end with the next
 // step number.
 const PHASE2_GAP_DAYS = 5; // days between year-end emails
-const PHASE2_ENTRY_GAP_DAYS = 2; // days from step 12 (or the last email) to the first one
+// Days from the last email to the first year-end one. 1 = the next day (Levi, Dec 6: start
+// the sequence today, including leads emailed on Saturday).
+const PHASE2_ENTRY_GAP_DAYS = 1;
 
 const PHASE2_STEPS = [
   {
