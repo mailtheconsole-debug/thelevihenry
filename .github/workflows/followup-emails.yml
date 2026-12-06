@@ -11,7 +11,11 @@ name: Follow-up emails
 
 on:
   schedule:
-    - cron: "0 17 * * *" # 17:00 UTC = 18:00 Lagos = 6pm WAT, daily
+    # 07:00 UTC = 8am Lagos (WAT), daily. Kept early on purpose: GitHub often starts
+    # scheduled runs hours late (the 6pm slot ran 6-7h late in Dec 2026, past midnight
+    # WAT), and the nurture's Mon/Thu/Sat send-gate reads the WAT weekday at run time.
+    # An early slot keeps even a late run on the intended day.
+    - cron: "0 7 * * *"
   workflow_dispatch: {} # manual "Run workflow" button
 
 concurrency:
