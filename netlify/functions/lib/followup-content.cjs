@@ -181,6 +181,32 @@ const EMAIL_STEPS = [
   },
 ];
 
+// Year-end sequence (started Dec 6 2026, approved by Levi). Follows on from step 12 by
+// order, not by sign-up day: a lead gets the next one once they have had all of steps 1-12
+// and enough days have passed since their last email (see nextDueEmail). Each email teaches
+// one useful thing and keeps the course to a P.S. Add new emails to the end with the next
+// step number.
+const PHASE2_GAP_DAYS = 5; // days between year-end emails
+const PHASE2_ENTRY_GAP_DAYS = 2; // days from step 12 (or the last email) to the first one
+
+const PHASE2_STEPS = [
+  {
+    step: 13,
+    subject: "one thing you can practice this week",
+    paras: [
+      "{{first_name}},",
+      "I said I would ease off on the course, and I meant it. From here, I will send you something useful now and then, the kind of thing I teach inside, so you keep moving whether you join or not.",
+      "Here is one for this week. Every SDR job comes down to one skill: getting a stranger to give you a few minutes of their time. You can practice that today, for free.",
+      "Pick one company you would love to work for. Find out what they sell and who they sell to. Then write a short message, three or four lines, to someone there: who you are, one thing you noticed about their company, and one question. Keep it about them.",
+      "Do not send it yet. Read it back and ask yourself one thing: if a stranger sent me this, would I reply? If the answer is no, rewrite it until it is yes.",
+      "That little exercise is the job. Write it, read it like the other person, make it better. Do it once a day for a week and you will feel the difference.",
+      "Reply and send me what you wrote if you want my eyes on it. I read these.",
+      "Levi",
+      `P.S. If you decide you want the coaching and the full system behind this, the course is still here: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+    ],
+  },
+];
+
 // WhatsApp is plain text (wa.me carries it as the prefilled message). Lines are joined
 // with blank lines between them.
 const WHATSAPP_STEPS = [
@@ -254,12 +280,35 @@ function renderWhatsApp(step, lead) {
     .split(TRAINING_LINK).join(`${TRAINING_LINK}?${q}`);
 }
 
-// The earliest email/WhatsApp step a lead is due for and has not had yet, or null.
-function nextDueEmail(lead) {
+// Calendar day number in WAT (UTC+1, no DST), for "same day" and "days since" checks.
+function watDay(ts) {
+  return Math.floor((ts + 3600000) / 86400000);
+}
+
+// When this lead was last sent a nurture email. Newer records carry nurtureSentAt; older
+// ones fall back to updatedAt, which is stamped on each send.
+function lastEmailAt(lead) {
+  const a = lead.nurtureSentAt || [];
+  if (a.length) return Date.parse(a[a.length - 1]);
+  if ((lead.emailsSent || []).length) return Date.parse(lead.updatedAt || lead.optinAt);
+  return null;
+}
+
+// The email a lead is due for now, or null. Steps 1-12 go by days since sign-up; once all
+// twelve are sent, the year-end steps follow in order, spaced from the last email.
+function nextDueEmail(lead, now = Date.now()) {
   const sent = lead.emailsSent || [];
   const d = daysSince(lead.optinAt);
   for (const s of EMAIL_STEPS) if (d >= s.day && !sent.includes(s.step)) return s;
-  return null;
+  if (!EMAIL_STEPS.every((s) => sent.includes(s.step))) return null;
+
+  const next = PHASE2_STEPS.find((s) => !sent.includes(s.step));
+  if (!next) return null;
+  const inPhase2 = PHASE2_STEPS.some((s) => sent.includes(s.step));
+  const gap = inPhase2 ? PHASE2_GAP_DAYS : PHASE2_ENTRY_GAP_DAYS;
+  const last = lastEmailAt(lead);
+  if (last != null && watDay(now) - watDay(last) < gap) return null;
+  return next;
 }
 
 function nextDueWhatsApp(lead) {
@@ -274,8 +323,11 @@ module.exports = {
   TRAINING_LINK,
   COURSE_LINK,
   EMAIL_STEPS,
+  PHASE2_STEPS,
   WHATSAPP_STEPS,
   daysSince,
+  watDay,
+  lastEmailAt,
   firstName,
   renderEmail,
   renderWhatsApp,

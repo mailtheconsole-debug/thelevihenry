@@ -12,6 +12,8 @@ const {
   renderEmail,
   nextDueEmail,
   nextDueWhatsApp,
+  lastEmailAt,
+  watDay,
   SITE,
 } = require("./followup-content.cjs");
 const { sendEmail } = require("./mailer.cjs");
@@ -54,6 +56,12 @@ function buildReport(leads) {
     nextStepDist,
     furthestSentDist,
     whatsappDue,
+    today: (() => {
+      const p = planSends(leads);
+      const byStep = {};
+      for (const { step } of p.send) byStep[step.step] = (byStep[step.step] || 0) + 1;
+      return { dailyCap: dailyCap(), sentToday: p.sentToday, wouldSendNow: p.send.length, byStep, waitingForRoom: p.remaining };
+    })(),
   };
 }
 
@@ -69,72 +77,105 @@ function buildReport(leads) {
 // report are untouched. To lift the pause early, set NURTURE_RESUME_NOW=1 in Netlify.
 const NURTURE_RESUME_AT = Date.parse("2026-12-01T00:00:00Z");
 
-// Cap: a lead gets at most 3 nurture emails a week. The sequence is front-loaded (steps on
-// days 0-6 would otherwise mail every day), so we gate SENDING to three weekdays. On the
-// other four days the loop sends nothing, which caps every lead at 3/week no matter where
-// they are in the sequence. Days are Mon/Thu/Sat in WAT (UTC+1, no DST). The send still
-// fires at whatever hour the external scheduler calls the function. Force a one-off send on
-// an off day with NURTURE_SEND_NOW=1.
-const SEND_WEEKDAYS_WAT = new Set([1, 4, 6]); // 0=Sun .. 6=Sat -> Mon, Thu, Sat
+// Sending runs every day under two limits (Dec 6 2026, Levi's Resend plan lapsed to the
+// free tier: 100 emails a day across the WHOLE site):
+//   - DAILY CAP: at most NURTURE_DAILY_CAP nurture emails per WAT day (default 60), counted
+//     across runs from each lead's nurtureSentAt stamps, so a second run the same day only
+//     sends what is left. The rest of the 100 stays free for opt-ins, forms, purchases.
+//   - PER LEAD: never two nurture emails on the same WAT day, and at most 3 in any 7 days
+//     (Levi's rule from Dec 2). Email 1 (sent at opt-in) counts toward both.
+// Who goes first when the cap bites: leads still in steps 1-12, newest sign-up first, then
+// year-end leads, longest since their last email first.
+const DEFAULT_DAILY_CAP = 60;
+const MAX_PER_7_DAYS = 3;
+
+function dailyCap() {
+  const n = Number(process.env.NURTURE_DAILY_CAP);
+  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_DAILY_CAP;
+}
+
+// The WAT days this lead was emailed on (nurture stamps, the opt-in email, and the
+// updatedAt fallback for records from before nurtureSentAt existed).
+function sendDays(lead) {
+  const days = new Set((lead.nurtureSentAt || []).map((t) => watDay(Date.parse(t))));
+  if ((lead.emailsSent || []).includes(1) && lead.optinAt) days.add(watDay(Date.parse(lead.optinAt)));
+  const last = lastEmailAt(lead);
+  if (last != null) days.add(watDay(last));
+  return days;
+}
+
+function canMailToday(lead, today) {
+  const days = sendDays(lead);
+  if (days.has(today)) return false;
+  let recent = 0;
+  for (const d of days) if (today - d < 7) recent++;
+  return recent < MAX_PER_7_DAYS;
+}
 
 // Levi's check inbox. Every run that sends nurture emails also sends this address one copy
 // of each email that went out (rendered for this address, same subject), so a copy landing
 // here means the run really sent. It is mailed even after it finishes the sequence itself.
 const MONITOR_EMAIL = "sonofrengoku@gmail.com";
 
-function isNurtureSendDay(now = new Date()) {
-  if (process.env.NURTURE_SEND_NOW === "1") return true;
-  const watDay = new Date(now.getTime() + 60 * 60 * 1000).getUTCDay();
-  return SEND_WEEKDAYS_WAT.has(watDay);
+// Work out who gets an email right now, in send order, without sending anything. Used by
+// sendDue and by the report, so the dry run matches the real one.
+function planSends(leads, { cap = Infinity, now = Date.now() } = {}) {
+  const today = watDay(now);
+  const sentToday = leads.filter((l) =>
+    (l.nurtureSentAt || []).some((t) => watDay(Date.parse(t)) === today)
+  ).length;
+  const budget = Math.max(0, Math.min(cap, dailyCap() - sentToday));
+
+  const due = [];
+  for (const lead of leads) {
+    if (lead.status !== "active" || !lead.email) continue;
+    const step = nextDueEmail(lead, now);
+    if (!step || !canMailToday(lead, today)) continue;
+    due.push({ lead, step });
+  }
+  due.sort((a, b) => {
+    const pa = a.step.step <= 12 ? 0 : 1;
+    const pb = b.step.step <= 12 ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    if (pa === 0) return Date.parse(b.lead.optinAt) - Date.parse(a.lead.optinAt);
+    return (lastEmailAt(a.lead) || 0) - (lastEmailAt(b.lead) || 0);
+  });
+  return { send: due.slice(0, budget), remaining: Math.max(0, due.length - budget), sentToday, budget };
 }
 
-// `force` sends today even on an off day (key-gated manual push from the background
-// function's ?now=1). `monitor` mails MONITOR_EMAIL a copy of each step sent this run.
+// Send today's share of nurture emails (see the limits above). `force` only lifts the old
+// Black Friday pause window. `monitor` mails MONITOR_EMAIL a copy of each step sent.
 async function sendDue(leads, { cap = Infinity, force = false, monitor = false } = {}) {
   let emailsSent = 0;
-  let whatsappDue = 0;
-  let remaining = 0;
   const emailed = []; // addresses mailed this run, so another sequence can skip them today
   const stepsSent = new Map(); // step number -> step, for the monitor copies
 
-  const pausedWindow = Date.now() < NURTURE_RESUME_AT && process.env.NURTURE_RESUME_NOW !== "1";
-  // Skip email sends during the (expired) pause window, and on any day that is not one of
-  // the three weekly send days. WhatsApp follow-ups and the report are unaffected.
-  const skipEmails = !force && (pausedWindow || !isNurtureSendDay());
-
+  let whatsappDue = 0;
   for (const lead of leads) {
-    if (skipEmails) {
-      // Still surface WhatsApp follow-ups to Levi, but send no onboarding emails.
-      if (lead.status === "active" && lead.whatsapp && nextDueWhatsApp(lead)) whatsappDue++;
-      continue;
-    }
-    if (lead.status !== "active") continue;
+    if (lead.status === "active" && lead.whatsapp && nextDueWhatsApp(lead)) whatsappDue++;
+  }
 
-    const step = lead.email ? nextDueEmail(lead) : null;
-    if (step) {
-      if (emailsSent >= cap) {
-        // Over the cap for this run: count it as still owed and move on.
-        remaining++;
-      } else {
-        const unsubUrl = `${SITE}/.netlify/functions/followup-unsub?token=${lead.unsubToken}`;
-        const { subject, html } = renderEmail(step, lead, unsubUrl);
-        const ok = await sendEmail({ to: lead.email, subject, html });
-        if (ok) {
-          lead.emailsSent = [...new Set([...(lead.emailsSent || []), step.step])];
-          lead.updatedAt = new Date().toISOString();
-          try {
-            await putLead(lead);
-            emailsSent++;
-            emailed.push(lead.email);
-            stepsSent.set(step.step, step);
-          } catch (e) {
-            console.error("followup: could not stamp email", lead.email, e);
-          }
-        }
-      }
-    }
+  const pausedWindow = Date.now() < NURTURE_RESUME_AT && process.env.NURTURE_RESUME_NOW !== "1";
+  if (pausedWindow && !force) return { emailsSent, whatsappDue, remaining: 0, emailed };
 
-    if (lead.whatsapp && nextDueWhatsApp(lead)) whatsappDue++;
+  const { send, remaining } = planSends(leads, { cap });
+  for (const { lead, step } of send) {
+    const unsubUrl = `${SITE}/.netlify/functions/followup-unsub?token=${lead.unsubToken}`;
+    const { subject, html } = renderEmail(step, lead, unsubUrl);
+    const ok = await sendEmail({ to: lead.email, subject, html });
+    if (!ok) continue;
+    const at = new Date().toISOString();
+    lead.emailsSent = [...new Set([...(lead.emailsSent || []), step.step])];
+    lead.nurtureSentAt = [...(lead.nurtureSentAt || []), at].slice(-10);
+    lead.updatedAt = at;
+    try {
+      await putLead(lead);
+      emailsSent++;
+      emailed.push(lead.email);
+      stepsSent.set(step.step, step);
+    } catch (e) {
+      console.error("followup: could not stamp email", lead.email, e);
+    }
   }
 
   if (monitor && stepsSent.size) await sendMonitorCopies(leads, stepsSent, emailed);
@@ -142,7 +183,8 @@ async function sendDue(leads, { cap = Infinity, force = false, monitor = false }
   return { emailsSent, whatsappDue, remaining, emailed };
 }
 
-// One copy per step sent this run, skipping any step the monitor address got for real.
+// ONE copy per run (the highest step sent, so the year-end email when there is one), to
+// save the daily email allowance. Skipped when the monitor address got a real one this run.
 async function sendMonitorCopies(leads, stepsSent, emailed) {
   const own = leads.find((l) => (l.email || "").toLowerCase() === MONITOR_EMAIL) || {
     email: MONITOR_EMAIL,
@@ -152,8 +194,9 @@ async function sendMonitorCopies(leads, stepsSent, emailed) {
   const unsubUrl = own.unsubToken
     ? `${SITE}/.netlify/functions/followup-unsub?token=${own.unsubToken}`
     : SITE;
-  for (const step of [...stepsSent.values()].sort((a, b) => a.step - b.step)) {
-    if (gotReal && (own.emailsSent || []).includes(step.step)) continue;
+  if (gotReal) return;
+  const top = [...stepsSent.values()].sort((a, b) => b.step - a.step).slice(0, 1);
+  for (const step of top) {
     try {
       const { subject, html } = renderEmail(step, own, unsubUrl);
       await sendEmail({ to: MONITOR_EMAIL, subject, html });
@@ -164,8 +207,11 @@ async function sendMonitorCopies(leads, stepsSent, emailed) {
 }
 
 // Nudge Levi to run today's WhatsApp follow-ups, with a direct link to the worklist.
+// PAUSED Dec 6 2026 at Levi's request (he does not use them). Set NUDGE_ENABLED to true
+// to bring the daily "WhatsApp follow-ups waiting" email back.
+const NUDGE_ENABLED = false;
 async function nudgeLevi(whatsappDue, key) {
-  if (whatsappDue <= 0 || !key) return;
+  if (!NUDGE_ENABLED || whatsappDue <= 0 || !key) return;
   const worklist = `${SITE}/.netlify/functions/followups?key=${key}`;
   await sendEmail({
     to: NOTIFY_TO,
@@ -182,4 +228,4 @@ async function nudgeLevi(whatsappDue, key) {
   });
 }
 
-module.exports = { buildReport, sendDue, nudgeLevi };
+module.exports = { buildReport, sendDue, nudgeLevi, planSends, dailyCap };
