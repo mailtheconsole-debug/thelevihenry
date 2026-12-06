@@ -181,15 +181,27 @@ const EMAIL_STEPS = [
   },
 ];
 
-// Year-end sequence (started Dec 6 2026, approved by Levi). Follows on from step 12 by
-// order, not by sign-up day: a lead gets the next one once they have had all of steps 1-12
-// and enough days have passed since their last email (see nextDueEmail). Each email teaches
-// one useful thing and keeps the course to a P.S. Add new emails to the end with the next
-// step number.
-const PHASE2_GAP_DAYS = 5; // days between year-end emails
-// Days from the last email to the first year-end one. 1 = the next day (Levi, Dec 6: start
-// the sequence today, including leads emailed on Saturday).
+// Year-end sequence (started Dec 6 2026, Levi-approved copy). Every email GIVES one useful
+// thing and keeps the course to a P.S. A lead joins once they have had all of steps 1-12:
+// first email 13 (the day after their last email), then the CALENDAR below, every 2 days
+// to Dec 31, everyone on the same email the same day (Levi, Dec 6). If a lead misses a date
+// (daily cap, joined late) they get the latest dated email next run, never a backlog.
+// Dec 24: no nurture email at all. Dec 25: every active lead gets only the Christmas email.
 const PHASE2_ENTRY_GAP_DAYS = 1;
+const YEAR_END_CALENDAR = [
+  ["2026-12-08", 14],
+  ["2026-12-10", 15],
+  ["2026-12-12", 16],
+  // Dec 14, 16, 18, 20, 22, 27, 29: new emails go here once Levi approves them.
+  ["2026-12-31", 17],
+];
+const NO_SEND_DATES = new Set(["2026-12-24"]);
+const CHRISTMAS_DATE = "2026-12-25";
+const CHRISTMAS_STEP = {
+  step: 100,
+  subject: "Merry Christmas",
+  paras: ["{{first_name}},", "Merry Christmas.", "Levi"],
+};
 
 const PHASE2_STEPS = [
   {
@@ -308,8 +320,8 @@ const WHATSAPP_STEPS = [
   },
 ];
 
-function daysSince(iso) {
-  return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+function daysSince(iso, now = Date.now()) {
+  return Math.floor((now - new Date(iso).getTime()) / 86400000);
 }
 
 function renderEmail(step, lead, unsubUrl) {
@@ -358,21 +370,33 @@ function lastEmailAt(lead) {
   return null;
 }
 
+// WAT calendar date, "YYYY-MM-DD".
+function watDate(ts) {
+  return new Date(ts + 3600000).toISOString().slice(0, 10);
+}
+
 // The email a lead is due for now, or null. Steps 1-12 go by days since sign-up; once all
-// twelve are sent, the year-end steps follow in order, spaced from the last email.
+// twelve are sent, email 13, then the year-end calendar. Dec 24/25 rules apply to everyone.
 function nextDueEmail(lead, now = Date.now()) {
   const sent = lead.emailsSent || [];
-  const d = daysSince(lead.optinAt);
+  const today = watDate(now);
+  if (NO_SEND_DATES.has(today)) return null;
+  if (today === CHRISTMAS_DATE) return sent.includes(CHRISTMAS_STEP.step) ? null : CHRISTMAS_STEP;
+
+  const d = daysSince(lead.optinAt, now);
   for (const s of EMAIL_STEPS) if (d >= s.day && !sent.includes(s.step)) return s;
   if (!EMAIL_STEPS.every((s) => sent.includes(s.step))) return null;
 
-  const next = PHASE2_STEPS.find((s) => !sent.includes(s.step));
-  if (!next) return null;
-  const inPhase2 = PHASE2_STEPS.some((s) => sent.includes(s.step));
-  const gap = inPhase2 ? PHASE2_GAP_DAYS : PHASE2_ENTRY_GAP_DAYS;
-  const last = lastEmailAt(lead);
-  if (last != null && watDay(now) - watDay(last) < gap) return null;
-  return next;
+  const first = PHASE2_STEPS[0];
+  if (!sent.includes(first.step)) {
+    const last = lastEmailAt(lead);
+    if (last != null && watDay(now) - watDay(last) < PHASE2_ENTRY_GAP_DAYS) return null;
+    return first;
+  }
+  let latest = null;
+  for (const [date, step] of YEAR_END_CALENDAR) if (date <= today) latest = step;
+  if (latest == null || sent.includes(latest)) return null;
+  return PHASE2_STEPS.find((s) => s.step === latest) || null;
 }
 
 function nextDueWhatsApp(lead) {
@@ -388,6 +412,8 @@ module.exports = {
   COURSE_LINK,
   EMAIL_STEPS,
   PHASE2_STEPS,
+  YEAR_END_CALENDAR,
+  CHRISTMAS_STEP,
   WHATSAPP_STEPS,
   daysSince,
   watDay,
