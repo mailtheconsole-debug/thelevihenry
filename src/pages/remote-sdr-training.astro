@@ -214,7 +214,7 @@ const prose = 'mx-auto max-w-4xl px-6';
           </div>
         </div>
         <p class="mx-auto mt-4 max-w-xl text-base font-semibold text-navy" data-reveal>Watch the video before you scroll. It walks you through exactly how this works.</p>
-        <div class="mt-7" data-reveal>
+        <div class="mt-7" data-reveal data-enroll-hero>
           <EnrollButton course="remote-sdr-training" title="Remote SDR Training" ngn={60000} listNgn={100000} align="center" hidePrice />
         </div>
         <div class="mt-6 flex flex-col items-center gap-2" data-reveal>
@@ -784,6 +784,58 @@ const prose = 'mx-auto max-w-4xl px-6';
       </span>
     </div>
   </footer>
+
+  <!-- Sticky enroll bar: shows only after the under-video enroll button scrolls out of view,
+       and hides again when the final enroll section is in view, so there's never a second
+       enroll CTA on screen at once. It stays out of the way for cold clickers up top. -->
+  <div
+    data-sticky-enroll
+    class="fixed inset-x-0 bottom-0 z-40 translate-y-full opacity-0 pointer-events-none transition-all duration-300 motion-reduce:transition-none"
+  >
+    <div class="border-t border-line bg-ivory/95 shadow-[0_-4px_20px_rgba(8,21,36,0.12)] backdrop-blur-md">
+      <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-3">
+        <p class="font-sans text-sm font-semibold text-navy sm:text-base">Ready to get hired as a remote SDR?</p>
+        <button
+          type="button"
+          data-sticky-enroll-btn
+          class="btn-primary inline-flex shrink-0 items-center gap-2 rounded-sm px-5 py-3 font-sans text-sm font-bold text-white"
+        >
+          Enroll now <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sticky enroll bar visibility: only in the middle of the page. Show it once the
+    // under-video enroll button has scrolled above the viewport, and hide it again as the
+    // final enroll section comes in, so it never doubles up with a CTA already on screen.
+    // A direct scroll read (not IntersectionObserver) so a fast scroll or anchor jump that
+    // skips past the anchor can't leave the bar stuck in the wrong state.
+    (() => {
+      const bar = document.querySelector('[data-sticky-enroll]');
+      const hero = document.querySelector('[data-enroll-hero]');
+      const finalEnroll = document.getElementById('enroll');
+      if (!bar || !hero || !finalEnroll) return;
+      let ticking = false;
+      const compute = () => {
+        ticking = false;
+        const heroPassed = hero.getBoundingClientRect().bottom < 0; // under-video button scrolled above
+        const finalReached = finalEnroll.getBoundingClientRect().top < window.innerHeight; // final section entering/past
+        const show = heroPassed && !finalReached;
+        bar.classList.toggle('translate-y-full', !show);
+        bar.classList.toggle('opacity-0', !show);
+        bar.classList.toggle('pointer-events-none', !show);
+      };
+      const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(compute); } };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      compute();
+      bar.querySelector('[data-sticky-enroll-btn]')?.addEventListener('click', () => {
+        (document.querySelector('[data-enroll] [data-open]') as HTMLElement | null)?.click();
+      });
+    })();
+  </script>
 
   <script>
     // Live sale (e.g. Black Friday): EnrollButton reads the Academy's offer and announces it. While a sale runs, show the
