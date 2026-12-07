@@ -145,22 +145,14 @@ const prose = 'mx-auto max-w-4xl px-6';
   <!-- Preload the VSL cover so the facade shows instantly -->
   <link slot="head" rel="preload" as="image" href="/assets/video/vsl-cover.webp" fetchpriority="high" />
 
-  <!-- Minimal header: logo + Student login only (no main nav) -->
+  <!-- Minimal header: logo only. No top "Enroll now" so cold clickers can't jump straight to price before reading the page or watching the video. -->
   <header class="sticky top-0 z-40 border-b border-line bg-ivory/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl 2xl:max-w-[100rem] items-center justify-between gap-4 px-6 py-3.5">
       <a href="/" aria-label="Levi Henry Group home">
-        <img src="/assets/brand/logo-horizontal.png" alt="Levi Henry Group" width="2232" height="955" class="h-8 w-auto sm:h-9" />
+        <img src="/assets/brand/logo-horizontal.webp" alt="Levi Henry Group" width="2232" height="955" class="h-8 w-auto sm:h-9" />
       </a>
-      <button type="button" data-hero-enroll class="btn-primary inline-flex items-center gap-2 rounded-sm px-5 py-2.5 font-sans text-sm font-semibold text-white">
-        Enroll now <span aria-hidden="true">&rarr;</span>
-      </button>
     </div>
   </header>
-  <script>
-    document.querySelector('[data-hero-enroll]')?.addEventListener('click', () => {
-      (document.querySelector('[data-enroll] [data-open]') as HTMLElement | null)?.click();
-    });
-  </script>
 
   <main id="main">
     <!-- Sale banner: only shows while the Academy reports a live sale (e.g. Black Friday), with a countdown -->
@@ -216,8 +208,8 @@ const prose = 'mx-auto max-w-4xl px-6';
                   <line x1="17" y1="9" x2="23" y2="15" />
                 </svg>
               </span>
-              <span class="relative mt-5 font-sans text-base font-extrabold uppercase tracking-[0.12em] text-white sm:text-lg">Tap for sound</span>
-              <span class="relative mt-1 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-white/75">Your video has started</span>
+              <span data-vsl-cta class="relative mt-5 font-sans text-base font-extrabold uppercase tracking-[0.12em] text-white sm:text-lg">Tap for sound</span>
+              <span data-vsl-sub class="relative mt-1 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-white/75">Your video has started</span>
             </button>
           </div>
         </div>
@@ -289,8 +281,21 @@ const prose = 'mx-auto max-w-4xl px-6';
           };
 
           if (vslFrame && vslId) {
-            // Autoplay muted on load. This needs no player API, just the URL params.
-            vslFrame.appendChild(makeFrame('true'));
+            // Connection-aware start. On fast or unknown connections, autoplay
+            // muted on load (the hook). On a connection we can see is slow, stay a
+            // click-to-play poster so the video doesn't saturate mobile data before
+            // the page is interactive, which is what costs landing-page views.
+            const conn = navigator.connection || navigator.webkitConnection || navigator.mozConnection;
+            const slowConn = !!conn && (conn.saveData === true || ['slow-2g', '2g', '3g'].includes(conn.effectiveType));
+
+            if (!slowConn) {
+              vslFrame.appendChild(makeFrame('true'));
+            } else if (vslSound) {
+              const cta = vslSound.querySelector('[data-vsl-cta]');
+              const sub = vslSound.querySelector('[data-vsl-sub]');
+              if (cta) cta.textContent = 'Tap to play';
+              if (sub) sub.textContent = '';
+            }
 
             let engaged = false;
             const turnOnSound = () => {
