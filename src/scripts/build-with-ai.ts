@@ -1,25 +1,24 @@
-// Shared page script for every Build With AI sales page (the live page and any test versions).
-// ===== EDIT HERE: links, prices and cutoffs for Build With AI =====
-// All times are UTC. WAT is UTC+1, so 11:59:59pm WAT on Dec 5 is 22:59:59Z.
+// Shared page script for the Build With AI sales page.
+// ===== EDIT HERE: link, price and cutoff for Build With AI =====
+// One seat type: the live group class + 4 private 1-hour sessions, 12 seats.
+// The class has no fixed date: it runs once all 12 seats are filled.
+// When the 12th seat sells: set soldOut to true (and deactivate the Paystack page).
+// Every button then turns into "All 12 seats are taken" with a WhatsApp link.
 const CONFIG = {
+  soldOut: false,
   links: {
-    early: 'https://paystack.shop/pay/build-with-ai-early',
+    // Paystack payment page for one seat (₦50,000). Its redirect after payment must be
+    // https://thelevihenry.com/build-with-ai/thank-you?plan=solo
     solo: 'https://paystack.shop/pay/build-with-ai-solo',
-    duo: 'https://paystack.shop/pay/build-with-ai-duo',
     whatsappContact:
       'https://wa.me/2348165436285?text=' + encodeURIComponent('Hi Levi, I have a question about Build With AI.'),
   },
-  prices: { early: 20000, solo: 30000, duo: 40000 },
-  earlyBirdEnds: '2026-12-05T22:59:59Z', // last second of early bird
-  eventStarts: '2026-12-12T17:00:00Z', // 6pm WAT; registration closes here
-  // Testing only: set to an ISO time (e.g. '2026-12-07T10:00:00Z') to preview a phase.
-  // Leave as null in production.
-  now: null as string | null,
+  prices: { solo: 50000 },
 };
 // ==================================================================
 
-type Plan = 'early' | 'solo' | 'duo';
-type Phase = 'early' | 'regular' | 'closed';
+type Plan = keyof typeof CONFIG.prices;
+type Phase = 'open' | 'closed';
 
 const fbq = (...args: unknown[]) => {
   const f = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
@@ -28,16 +27,9 @@ const fbq = (...args: unknown[]) => {
 
 const root = document.querySelector<HTMLElement>('[data-bwa]');
 if (root) {
-  const ebEnd = Date.parse(CONFIG.earlyBirdEnds);
-  const start = Date.parse(CONFIG.eventStarts);
-  const offset = CONFIG.now ? Date.parse(CONFIG.now) - Date.now() : 0;
-  const now = () => Date.now() + offset;
-
-  const phaseAt = (t: number): Phase => (t <= ebEnd ? 'early' : t < start ? 'regular' : 'closed');
-
   // Links: every register button reads from CONFIG.
   root.querySelectorAll<HTMLAnchorElement>('[data-buy]').forEach((a) => {
-    const plan = a.dataset.buy as Plan;
+    const plan = (a.dataset.buy as Plan) in CONFIG.links ? (a.dataset.buy as Plan) : 'solo';
     a.href = CONFIG.links[plan];
     a.addEventListener('click', () => {
       fbq('track', 'InitiateCheckout', { content_name: 'Build With AI', value: CONFIG.prices[plan], currency: 'NGN' });
@@ -47,42 +39,11 @@ if (root) {
 
   const sticky = root.querySelector<HTMLElement>('[data-sticky]');
   const headerCta = document.querySelector<HTMLElement>('[data-header-cta]');
-  let phase: Phase | null = null;
-
-  const applyPhase = (p: Phase) => {
-    if (p === phase) return;
-    phase = p;
-    root.querySelectorAll<HTMLElement>('[data-phase]').forEach((el) => (el.hidden = el.dataset.phase !== p));
-    root.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => (el.hidden = p === 'closed'));
-    if (headerCta) headerCta.hidden = p === 'closed';
-    if (sticky) sticky.hidden = p === 'closed';
-  };
-
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const set = (sel: string, text: string) => root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text));
-
-  const tick = () => {
-    const t = now();
-    applyPhase(phaseAt(t));
-    // Countdown to the event start.
-    const s = Math.max(0, Math.floor((start - t) / 1000));
-    set('[data-cd-days]', pad(Math.floor(s / 86400)));
-    set('[data-cd-hours]', pad(Math.floor((s % 86400) / 3600)));
-    set('[data-cd-mins]', pad(Math.floor((s % 3600) / 60)));
-    if (phase === 'early') {
-      // Countdown to the end of the early-bird price.
-      const e = Math.max(0, Math.floor((ebEnd - t) / 1000));
-      const d = Math.floor(e / 86400);
-      const h = Math.floor((e % 86400) / 3600);
-      const m = Math.floor((e % 3600) / 60);
-      set('[data-eb-days]', pad(d));
-      set('[data-eb-hours]', pad(h));
-      set('[data-eb-mins]', pad(m));
-      set('[data-eb-short]', `${d}d ${pad(h)}h ${pad(m)}m`);
-    }
-  };
-  tick();
-  window.setInterval(tick, 1000);
+  // Open until the seats sell out (flip CONFIG.soldOut by hand).
+  const phase: Phase = CONFIG.soldOut ? 'closed' : 'open';
+  root.querySelectorAll<HTMLElement>('[data-phase]').forEach((el) => (el.hidden = el.dataset.phase !== phase));
+  if (headerCta) headerCta.hidden = phase === 'closed';
+  if (sticky) sticky.hidden = phase === 'closed';
 
   // Mobile sticky bar: shows once the visitor has scrolled into the page, and hides
   // whenever a full set of register buttons ([data-cta-zone]) is already on screen,

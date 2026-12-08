@@ -4,34 +4,51 @@ import Cta from '../components/BuildWithAiCta.astro';
 import Lines from '../components/Lines.astro';
 import Sticky from '../components/BuildWithAiSticky.astro';
 
-// Sales page for the live Build With AI webinar (Sat Dec 12, 2026, 6pm WAT).
-// Copy follows Sabri Suby's 17-step long-form structure, balanced tone; [Step N] comments
-// mark each section. Checkout is a plain link to a Paystack payment page; each payment page
-// redirects to /build-with-ai/thank-you?plan=early|solo|duo, which fires the Purchase pixel.
-// Prices, Paystack links and cutoff dates live in the CONFIG object at the top of
+// Sales page for Build With AI: a 30-day, one-on-one build with Levi for 12 people.
+// One live 2.5-hour group class (runs once all 12 seats are filled), then four private
+// 1-hour sessions booked on cal.com within 30 days of the class. Each person finishes one
+// project of their own: a website, app, tool, course or AI agent.
+// One seat type at ₦50,000. Copy follows Sabri Suby's 17-step long-form structure, balanced
+// tone; [Step N] comments mark each section. Checkout is a plain link to a Paystack payment
+// page that redirects to /build-with-ai/thank-you?plan=solo (fires the Purchase pixel).
+// The Paystack link, price and the soldOut switch live in the CONFIG object at the top of
 // src/scripts/build-with-ai.ts. Edit them there and nowhere else.
 
-// TODO(Levi): swap in the event photo and the 1200x630 share image if you want different ones.
+// TODO(Levi): swap in a different photo or a 1200x630 share image if you want.
 const PHOTO = '/assets/photos/headshot-editorial.webp'; // [PHOTO PATH]
 const OG_IMAGE = '/assets/brand/og-default.jpg'; // [OG IMAGE PATH]
 
 // [Step 3] Fascination bullets
 const bullets = [
-  'Why most people who "use AI" only ever get captions out of it, and the shift that turns it into something that builds for you.',
+  'Why most people who "use AI" never finish building anything, and the one shift that changes it.',
   'The 4-step method underneath every build I do, and the step where almost everyone quits (it\'s the easiest one to fix).',
-  'How a landing page goes from an idea to a live page with a payment button, while you watch.',
-  'How a booking tracker that used to need a developer and a few weeks gets built in an afternoon, with no code.',
+  'How to take an idea to a live website or landing page with a payment button, without writing code.',
+  'How to build an AI agent that takes a real task off your plate, like answering enquiries or sorting your admin.',
+  'How to pick the one project that will actually move your business or career, so the 30 days count.',
   'The exact tools I use for each kind of build, and which ones cost you nothing.',
   'What to do the moment AI gets it wrong, so you fix it in minutes instead of starting over.',
-  'How to turn what you already know into a course outline, lesson scripts and slides in one sitting.',
-  'Your first three moves, so you start building the same week instead of "someday."',
+  'How to keep building on your own after our 30 days are done.',
+];
+
+// [Step 5] What they can build (one project each)
+const builds: [string, string][] = [
+  ['A website or landing page', 'A real page on the internet, live, with a payment or booking button.'],
+  ['A custom app or tool', 'Something your business actually uses, like a booking tracker, a calculator or a client portal.'],
+  ['An AI agent', 'An assistant that handles a real job for you, like replying to enquiries, qualifying leads or sorting your admin.'],
+  ['A course or digital product', 'Outline, lesson scripts and slides, built from what you already know.'],
+];
+
+// [Step 5] How the 30 days work
+const journey: [string, string, string][] = [
+  ['Live class', 'See it done, pick your project', 'A 2.5-hour live class with the other 11 people in your group. You watch me build with AI from scratch, learn the method, and choose the one project you\'ll build.'],
+  ['Four private sessions', 'Build your project with me', 'Four 1-hour sessions, just you and me, on screen. We build your project together, at your pace, until it\'s finished and working. You book your first session at the end of the live class, and each next one at the end of the session before. All four happen within 30 days of the class.'],
 ];
 
 // [Step 7] Benefits
 const benefits: [string, string][] = [
-  ['Stop waiting on other people', "The page, the tool, the video, the course. You build it yourself, on your schedule, and change it whenever you want."],
+  ['Finish something real', 'No more half-built experiments. In 30 days you have a working project you can show, use or sell.'],
+  ['Stop waiting on other people', 'The page, the tool, the agent, the course. You build it, and you can change it whenever you want.'],
   ['Keep more of your money', 'Every job you can do with AI is a quote you no longer have to pay, and a deposit you no longer have to chase.'],
-  ['Finally know where to start', 'No more bookmarked tutorials and half-finished experiments. You leave with a clear first move for your own project.'],
   ['Stay valuable as work changes', 'The people who can build with AI are the ones others will need. You become one of them.'],
 ];
 
@@ -45,22 +62,24 @@ const examples: [string, string][] = [
 
 // [Steps 9 to 11] The offer, bonuses and value stack
 const stack: [string, string][] = [
-  ['The live 2.5-hour build session', 'Four complete builds, start to finish: a landing page that goes live, a custom app, a video edited with AI and a course built with AI.'],
-  ['The Brief, Guide, Fix, Ship method', 'The repeatable process underneath every build, so you can use it on any project after the session.'],
+  ['Four private 1-hour sessions with me', 'Just you and me, on screen. We build your project together, step by step. You book each one at the end of the one before, all within 30 days of the class.'],
+  ['The live 2.5-hour group class', 'With the other 11 people in your group. You see the whole method in action and choose your project.'],
+  ['The Brief, Guide, Fix, Ship method', 'The repeatable process underneath every build, so you can keep building after we finish.'],
   ['Bonus: my tool list', 'The exact tools I use for each kind of build, with the free ones marked.'],
-  ['Bonus: your first three moves', 'A short plan so you start building your own project the same week.'],
-  ['Bonus: bring your idea', "Tell me what you'd love to build. I'll take a few live and show you how I'd start."],
-  ['Bonus: the replay', 'For everyone who attends live, so you can rewatch any build at your own pace.'],
+  ['Bonus: the class replay', 'For everyone who attends live, so you can rewatch the class at your own pace.'],
+  ['Bonus: the group on WhatsApp', 'Your class date, updates and the rest of your group, all in one place.'],
 ];
 
 // Questions people ask before they buy
 const faqs: [string, string][] = [
-  ["I'm not technical at all. Will I understand?", "Yes. This session was made for people who've never built anything. I explain every step in plain language."],
-  ['Do I need ChatGPT, Claude or any paid tools?', "No. You can follow along with free versions. I'll show you which paid tools are worth it and which ones you can skip."],
-  ['How do I join on the day?', 'Your live link goes to your email and WhatsApp after you pay. Join from a laptop if you can, so you can see the builds clearly. A phone works too.'],
-  ['Will there be a replay?', 'Yes, for everyone who attends live. Live is where the real learning happens, and I want you in the room.'],
-  ["I can't make it live. What should I do?", 'Block the time now. If something urgent comes up, message me on WhatsApp before the session.'],
-  ['What if I want help building my own project after?', "At the end of the session I'll share how you can build your project with me 1:1, or have my team build it for you."],
+  ['What can I build?', "A website or landing page, a custom app or tool, an AI agent, a course, or something else you need. We pick one project together, so you finish it inside the 30 days."],
+  ["I'm not technical at all. Will I keep up?", "Yes. This was made for people who've never built anything. In our private sessions we go at your pace, and I explain every step in plain language."],
+  ['Do I need ChatGPT, Claude or any paid tools?', "No. We start with free versions. If a paid tool would really help your project, I'll tell you which one and why."],
+  ['When is the live class?', "As soon as all 12 seats are filled. I'll send the date and time to your email and WhatsApp, and post it in the group."],
+  ['How do the private sessions work?', "At the end of the live class, you'll get a link to book your first private session. At the end of each session, we book the next one. All four 1-hour sessions happen within 30 days of the class, and in each one we build your project together, on screen."],
+  ['Will there be a replay of the class?', 'Yes, for everyone who attends the class live. Live is where the real learning happens, and I want you in the room.'],
+  ['Why only 12 seats?', "Every seat comes with four hours of my time, one on one. Twelve is the most I can give that properly. When they're gone, registration closes."],
+  ['What happens after the 30 days?', "Before we finish, we plan what you build next on your own. If you want more help, I'll show you how you can keep building with me, or have my team build it for you."],
 ];
 
 const eyebrow ='font-sans text-xs font-bold uppercase tracking-[0.2em] text-navy-600';
@@ -70,8 +89,8 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
 ---
 
 <Base
-  title="Build With AI: Live Webinar, December 12 | Levi Henry"
-  description="Watch Levi Henry build a website, an app, a video and a course with AI, live. Saturday, December 12, 6pm WAT. No coding needed."
+  title="Build With AI: Build Your Own Project in 30 Days | Levi Henry"
+  description="Build your own website, app or AI agent with AI in 30 days, one on one with Levi Henry. A live group class, then four private 1-hour sessions. No coding. Only 12 seats."
   image={OG_IMAGE}
 >
   <header class="sticky top-0 z-40 border-b border-line bg-ivory/85 backdrop-blur-md">
@@ -92,26 +111,14 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
           Attention: business owners, creators and professionals who feel left behind on AI
         </p>
         <h1 class="mt-5 font-serif text-[1.8rem] font-medium leading-[1.12] tracking-tight text-navy sm:mt-7 sm:text-5xl sm:leading-[1.08] lg:text-[3.2rem] text-balance" data-reveal>
-          In one evening, watch me build a website, an app, a video and a course with AI, so you can start building your own the same week.
+          In 30 days, build your own website, app or AI agent with AI, one on one with me. No coding.
         </h1>
         <p class="mx-auto mt-4 max-w-xl text-[0.97rem] leading-[1.7] text-ink-soft sm:mt-6 sm:text-lg" data-reveal>
-          <Lines text="Live on Saturday, December 12 at 6pm WAT. No coding. No tech background. Just the exact method I use every day, shown step by step." gap="mt-0.5" />
+          <Lines text="Start with a live class alongside 11 other people. Then four private 1-hour sessions where we build your project together. Only 12 seats." gap="mt-0.5" />
         </p>
 
         <div class="mt-6 sm:mt-9" data-reveal>
           <Cta />
-        </div>
-
-        <div class="mt-8 sm:mt-10" data-reveal data-countdown>
-          <p class="mb-2.5 text-center font-sans text-xs font-bold uppercase tracking-[0.18em] text-navy-600">We go live in</p>
-          <div class="flex justify-center gap-2.5">
-            {[['data-cd-days', 'Days'], ['data-cd-hours', 'Hours'], ['data-cd-mins', 'Mins']].map(([attr, label], i) => (
-              <div class="card-raised flex min-w-[4.5rem] flex-col items-center rounded-xl border border-line bg-paper-raised px-2 py-3">
-                <span class={`font-serif text-[2rem] font-semibold leading-none tabular-nums ${i === 2 ? 'text-brand' : 'text-navy'}`} {...{ [attr]: '' }}>--</span>
-                <span class="mt-1.5 font-sans text-[0.6rem] font-bold uppercase tracking-wider text-ink-faint">{label}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>
@@ -119,7 +126,7 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
     <!-- [Step 3] Intrigue -->
     <section class="border-b border-line bg-paper">
       <div class="mx-auto max-w-3xl px-6 py-14 sm:py-16 lg:py-20">
-        <p class={eyebrow} data-reveal>On December 12 you'll discover</p>
+        <p class={eyebrow} data-reveal>In the next 30 days you'll discover</p>
         <ul class="mt-7 grid gap-5">
           {bullets.map((b) => (
             <li class="flex gap-3.5 text-[1.05rem] leading-[1.75] text-ink" data-reveal>
@@ -135,15 +142,15 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
     <section class="relative overflow-hidden" style="background: linear-gradient(180deg, rgba(14,28,46,0.68) 0%, rgba(14,28,46,0.86) 100%), url('/assets/brand/bg-topo.webp') center / cover no-repeat;">
       <div class="relative z-[1] mx-auto max-w-3xl px-6 py-14 sm:py-16 lg:py-20">
         <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-beacon-soft" data-reveal>Be honest with yourself for a second</p>
-        <h2 class="mt-4 font-serif text-[1.75rem] font-medium leading-tight text-white sm:text-4xl text-balance" data-reveal>You've used ChatGPT or Claude. So why does it still feel like everyone else is miles ahead?</h2>
+        <h2 class="mt-4 font-serif text-[1.75rem] font-medium leading-tight text-white sm:text-4xl text-balance" data-reveal>You've used ChatGPT or Claude. So why haven't you built anything with it yet?</h2>
         <div class="mt-8 space-y-7 text-[1.05rem] leading-[1.8] text-white/80">
           <p data-reveal><Lines text="You've asked them questions. Written a caption or two. Summarized a document. Maybe you even paid for a subscription." /></p>
-          <p data-reveal><Lines text="Meanwhile, every week you see someone else post a website, an app, a course or a video they built with AI. In hours. Without writing code." /></p>
-          <p data-reveal><Lines text="You've bookmarked the tutorials. You've watched the reels. You've told yourself you'll sit down and figure it out this weekend. Then the weekend comes and goes." /></p>
-          <p data-reveal><Lines text="And when you need a page, a tool or a video, you're still paying someone, waiting on them, and chasing them on WhatsApp for changes." /></p>
+          <p data-reveal><Lines text="You've watched the tutorials and saved the reels. Every one shows a different tool, and none of them shows the part where you get stuck." /></p>
+          <p data-reveal><Lines text="So you try on your own. AI gives you something that's 80% right, and you have no idea how to fix the other 20%. The project sits there, half finished." /></p>
+          <p data-reveal><Lines text="Meanwhile, every week you see someone else post a website, an app or an AI agent they built. And when you need one, you're still paying someone and chasing them on WhatsApp for changes." /></p>
           <p data-reveal>In May 2025, the CEO of AI company Anthropic, Dario Amodei, <a href="https://www.axios.com/2025/05/28/ai-jobs-white-collar-unemployment-anthropic" target="_blank" rel="noopener noreferrer" class="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">told Axios</a> that AI could wipe out half of all entry-level white-collar jobs within one to five years.</p>
         </div>
-        <p class="mt-9 border-l-2 border-beacon pl-5 font-serif text-2xl font-medium leading-snug text-white" data-reveal><Lines text="The gap between people who use AI and people who build with it is getting wider every month. The good news: it's the easiest gap you'll ever close." gap="mt-2" /></p>
+        <p class="mt-9 border-l-2 border-beacon pl-5 font-serif text-2xl font-medium leading-snug text-white" data-reveal><Lines text="You don't need another tutorial. You need someone beside you while you build, to get you unstuck." gap="mt-2" /></p>
       </div>
     </section>
 
@@ -151,23 +158,38 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
     <section class="border-b border-line">
       <div class="mx-auto max-w-3xl px-6 py-14 sm:py-16 lg:py-20">
         <p class={eyebrow} data-reveal>The solution</p>
-        <h2 class={`mt-2 ${h2}`} data-reveal>That's exactly why I'm running Build With AI, live.</h2>
-        <p class={`mt-6 ${body}`} data-reveal><Lines text="For two and a half hours, you'll watch me build four real things from scratch. And underneath every build, you'll see the same four-step method I use every day." /></p>
-        <ol class="mt-9 grid gap-4 sm:grid-cols-2">
-          {[
-            ['Brief it', 'Tell AI what you want the way you would brief a new team member.'],
-            ['Guide it', 'Build one piece at a time, so it stays on track.'],
-            ['Fix it', "Spot what's wrong and correct it in minutes, without starting over."],
-            ['Ship it', 'Put it live before it feels perfect, then improve it.'],
-          ].map(([t, d], i) => (
+        <h2 class={`mt-2 ${h2}`} data-reveal>That's why Build With AI is 30 days, one on one, with only 12 people.</h2>
+        <p class={`mt-6 ${body}`} data-reveal><Lines text="You pick one project. I help you build it, start to finish, on screen. By the end, it's live and working." /></p>
+
+        <p class={`mt-10 ${eyebrow}`} data-reveal>Pick one thing to build</p>
+        <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+          {builds.map(([t, d]) => (
             <li class="card-raised rounded-2xl border border-line bg-paper-raised p-6" data-reveal>
-              <span class="font-serif text-sm font-semibold text-brand">Step {i + 1}</span>
-              <p class="mt-1 font-serif text-xl font-medium text-navy">{t}</p>
+              <p class="font-serif text-xl font-medium text-navy">{t}</p>
               <p class="mt-2 text-[0.97rem] leading-relaxed text-ink-soft">{d}</p>
             </li>
           ))}
+        </ul>
+
+        <p class={`mt-12 ${eyebrow}`} data-reveal>How the 30 days work</p>
+        <ol class="mt-6 grid gap-6">
+          {journey.map(([when, title, d], i) => (
+            <li class="grid grid-cols-[auto_1fr] gap-4" data-reveal>
+              <div class="flex flex-col items-center">
+                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-navy font-serif text-base font-medium text-white shadow-md">{i + 1}</span>
+                {i < journey.length - 1 && <span class="mt-2 w-px flex-1 bg-line-strong"></span>}
+              </div>
+              <div class="pb-1">
+                <p class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-brand">{when}</p>
+                <p class="mt-1 font-serif text-xl font-medium text-navy">{title}</p>
+                <p class="mt-1.5 text-[0.97rem] leading-relaxed text-ink-soft">{d}</p>
+              </div>
+            </li>
+          ))}
         </ol>
-        <p class={`mt-9 ${body}`} data-reveal><Lines text="Learn it once, and you can use it on any project you can describe." /></p>
+
+        <p class={`mt-10 ${body}`} data-reveal><Lines text="Underneath every session is the same four-step method I use every day: brief it, guide it, fix it, ship it. Learn it once, and you can use it on anything you build next." /></p>
+        <p class="mt-7 border-l-2 border-beacon pl-5 font-serif text-xl font-medium leading-snug text-navy" data-reveal>You don't just watch me build. You leave with something you built.</p>
       </div>
     </section>
 
@@ -180,9 +202,9 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
               <img src={PHOTO} alt="Levi Henry" width="1280" height="1600" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-top" />
             </div>
             <div class="p-7 sm:p-9">
-              <p class={eyebrow}>Why listen to me</p>
+              <p class={eyebrow}>Who you'll build with</p>
               <p class="mt-4 text-[1.02rem] leading-[1.8] text-ink-soft"><Lines text="I'm Levi Henry. For about fifteen years I've taught people how to turn what they love into a living, first in music and now in business." /></p>
-              <p class="mt-6 text-[1.02rem] leading-[1.8] text-ink-soft"><Lines text="Today I build with AI every day: websites, payment systems, sales tools and learning platforms for my own business, Levi Henry Group, and for clients. Everything you'll see on December 12 is how I actually work." /></p>
+              <p class="mt-6 text-[1.02rem] leading-[1.8] text-ink-soft"><Lines text="Today I build with AI every day: websites, payment systems, sales tools and learning platforms for my own business, Levi Henry Group, and for clients. In our sessions, I'll show you exactly how I work." /></p>
               <p class="mt-7 border-l-2 border-beacon pl-5 font-serif text-xl font-medium leading-snug text-navy">Building software without knowing how to code still feels like a miracle to me.</p>
             </div>
           </div>
@@ -211,7 +233,7 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
     <section class="relative overflow-hidden" style="background: linear-gradient(180deg, rgba(14,28,46,0.62) 0%, rgba(14,28,46,0.84) 100%), url('/assets/brand/bg-prism-dark.webp') 35% center / cover no-repeat;">
       <div class="mx-auto max-w-4xl px-6 py-14 sm:py-16 lg:py-20">
         <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-beacon-soft" data-reveal>This is already happening</p>
-        <h2 class="mt-2 font-serif text-[1.75rem] font-medium leading-tight tracking-tight text-white sm:text-4xl text-balance" data-reveal>Regular people are building their own tools right now.</h2>
+        <h2 class="mt-2 font-serif text-[1.75rem] font-medium leading-tight tracking-tight text-white sm:text-4xl text-balance" data-reveal>Regular people are building their own tools and agents right now.</h2>
         <ul class="mt-9 grid gap-4 sm:grid-cols-2">
           {examples.map(([who, what]) => (
             <li class="rounded-2xl border border-white/15 bg-white/[0.07] p-6 text-[0.98rem] leading-relaxed text-white/80 backdrop-blur-sm" data-reveal>
@@ -229,7 +251,7 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
         <div class="text-center">
           <p class={eyebrow} data-reveal>Here's everything you get</p>
           <h2 class={`mt-2 ${h2}`} data-reveal>Your seat at Build With AI</h2>
-          <p class="mt-3 text-sm font-semibold text-navy" data-reveal>Saturday, December 12 · 6pm WAT · about 2.5 hours · live online</p>
+          <p class="mt-3 text-sm font-semibold text-navy" data-reveal>Live group class · 4 private sessions · 30 days · 12 people</p>
         </div>
 
         <ul class="mt-9 overflow-hidden rounded-2xl border border-line bg-paper-raised" data-reveal>
@@ -244,39 +266,16 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
           ))}
         </ul>
 
-        <p class={`mt-9 text-center ${body}`} data-reveal><Lines text="Paying someone to build even one of these for you costs far more. My own team's website projects start from ₦650,000." /></p>
+        <p class={`mt-9 text-center ${body}`} data-reveal><Lines text="Paying someone to build your project for you costs far more. My own team's website projects start from ₦650,000." /></p>
 
         <div class="mt-9" data-reveal>
           <!-- [Step 12] Price reveal -->
-          <div data-phase="early" class="text-center">
-            <p class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-ink-faint">Regular price</p>
-            <p class="mt-1 font-serif text-3xl text-ink-faint line-through decoration-[#d64545] decoration-[3px] sm:text-4xl">₦30,000</p>
-            <p class="mt-4 font-sans text-xs font-bold uppercase tracking-[0.18em] text-brand">Early bird price</p>
-            <p class="mt-1 font-serif text-6xl font-semibold leading-none text-navy sm:text-7xl">₦20,000</p>
-            <p class="mt-3 text-sm font-semibold text-navy">You save ₦10,000</p>
-            <p class="mt-5 font-sans text-xs font-bold uppercase tracking-[0.18em] text-navy-600">Early bird ends in</p>
-            <div class="mt-3 flex justify-center gap-2.5">
-              {[['data-eb-days', 'Days'], ['data-eb-hours', 'Hours'], ['data-eb-mins', 'Mins']].map(([attr, label], i) => (
-                <div class="card-raised flex min-w-[4.25rem] flex-col items-center rounded-xl border border-line bg-paper-raised px-2 py-3">
-                  <span class={`font-serif text-[1.9rem] font-semibold leading-none tabular-nums ${i === 2 ? 'text-brand' : 'text-navy'}`} {...{ [attr]: '' }}>--</span>
-                  <span class="mt-1.5 font-sans text-[0.6rem] font-bold uppercase tracking-wider text-ink-faint">{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div data-phase="regular" hidden>
-            <div class="mx-auto grid max-w-2xl gap-4 sm:grid-cols-2">
-              <div class="card-raised rounded-2xl border border-line bg-paper-raised p-6 text-center">
-                <p class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-navy-600">Solo</p>
-                <p class="mt-2 font-serif text-4xl font-medium text-navy">₦30,000</p>
-                <p class="mt-1 text-sm text-ink-faint">One seat</p>
-              </div>
-              <div class="card-raised rounded-2xl border-2 border-brand/30 bg-paper-raised p-6 text-center">
-                <p class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-brand">2 people</p>
-                <p class="mt-2 font-serif text-4xl font-medium text-navy">₦40,000</p>
-                <p class="mt-1 text-sm text-ink-faint">Two seats, ₦20,000 each</p>
-              </div>
-            </div>
+          <div data-phase="open" class="text-center">
+            <p class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-brand">Your seat</p>
+            <p class="mt-1 font-serif text-6xl font-semibold leading-none text-navy sm:text-7xl">₦50,000</p>
+            <p class="mt-3 text-sm font-semibold text-navy">Live group class + four private 1-hour sessions</p>
+            <p class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-beacon px-4 py-1.5 font-sans text-xs font-bold uppercase tracking-wider text-navy shadow-sm">Only 12 seats</p>
+            <p class="mt-4 text-sm leading-relaxed text-ink-soft">The live class starts as soon as all 12 seats are filled.</p>
           </div>
         </div>
       </div>
@@ -288,15 +287,15 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
         <div class="card-raised rounded-2xl border border-line bg-paper-raised p-7" data-reveal>
           <p class={eyebrow}>Why you need to decide now</p>
           <div class="mt-4 space-y-4 text-[0.98rem] leading-[1.75] text-ink-soft">
-            <p><Lines text="This is one live session, on one evening: Saturday, December 12 at 6pm WAT." gap="mt-2" /></p>
-            <p><Lines text="The replay only goes to people who show up live. Miss it, and there's no recording to buy later." gap="mt-2" /></p>
-            <p><Lines text="The early bird price of ₦20,000 ends on Saturday, December 5. Then it goes up to ₦30,000." gap="mt-2" /></p>
+            <p><Lines text="There are only 12 seats. Every seat comes with four hours of my time, one on one, so I can't take more. When they're gone, registration closes." gap="mt-2" /></p>
+            <p><Lines text="The live class starts as soon as the 12th seat is taken. You'll get the date by email and WhatsApp. The replay only goes to people who show up live." gap="mt-2" /></p>
+            <p><Lines text="Your four private sessions run over the 30 days after the class." gap="mt-2" /></p>
           </div>
         </div>
         <div class="card-raised rounded-2xl border-2 border-beacon bg-[#fffaf0] p-7" data-reveal>
           <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-[#b7791f]">My full-refund promise</p>
-          <p class="mt-4 text-[0.98rem] leading-[1.75] text-ink"><Lines text="Show up live. Join early. Stay attentive, and stay with me to the end." gap="mt-2" /></p>
-          <p class="mt-4 text-[0.98rem] leading-[1.75] text-ink"><Lines text="If you do all that and still don't leave knowing exactly where to start on your own project, message me within 24 hours of the session. I'll refund you in full." gap="mt-2" /></p>
+          <p class="mt-4 text-[0.98rem] leading-[1.75] text-ink"><Lines text="Show up to the live class. Join early. Stay attentive, and stay with me to the end." gap="mt-2" /></p>
+          <p class="mt-4 text-[0.98rem] leading-[1.75] text-ink"><Lines text="If you do all that and still don't leave knowing exactly what you'll build and how, message me within 24 hours of the class. I'll refund you in full." gap="mt-2" /></p>
           <p class="mt-4 font-serif text-lg font-medium text-navy">The risk is all mine.</p>
           <p class="mt-4 border-t border-beacon/40 pt-4 text-sm leading-relaxed text-ink-soft">Join with the name and email you paid with, so I can match your attendance.</p>
         </div>
@@ -329,7 +328,7 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
     <section data-final class="relative overflow-hidden" style="background: linear-gradient(180deg, rgba(14,28,46,0.58) 0%, rgba(14,28,46,0.82) 100%), url('/assets/brand/bg-staircase-dark.webp') 70% center / cover no-repeat;">
       <div class="relative z-[1] mx-auto max-w-2xl px-6 py-20 text-center lg:py-24">
         <h2 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-4xl text-balance" data-reveal>Reserve your seat now.</h2>
-        <p class="mt-6 text-[1.05rem] leading-[1.8] text-white/75" data-reveal><Lines text="Tap the button below and pay securely with Paystack. Your live link goes to your email and WhatsApp straight away." /></p>
+        <p class="mt-6 text-[1.05rem] leading-[1.8] text-white/75" data-reveal><Lines text="Only 12 seats. Tap the button below and pay securely with Paystack. Your group invite comes straight away, and your class date follows as soon as the seats are filled." /></p>
         <div class="mt-9" data-reveal>
           <Cta tone="dark" />
         </div>
@@ -340,12 +339,12 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
       <div class="mx-auto max-w-2xl px-6 py-14 sm:py-16 lg:py-20">
         <div class="rounded-2xl border border-[#e8b4b4] bg-[#fdf3f3] p-7" data-reveal>
           <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-[#b33a3a]">A warning</p>
-          <p class="mt-4 text-[1.02rem] leading-[1.8] text-ink"><Lines text="If you close this page, nothing changes. Six months from now you'll still be scrolling past people who build things with AI, still paying for every page and every video, still meaning to figure it out." /></p>
+          <p class="mt-4 text-[1.02rem] leading-[1.8] text-ink"><Lines text="If you close this page, nothing changes. Six months from now you'll still have the same half-finished idea, still paying someone else for every page and every tool, still meaning to figure it out." /></p>
           <p class="mt-6 font-serif text-2xl font-medium text-navy">You either work for AI, or AI works for you.</p>
         </div>
 
         <div class="mt-10 text-[1.02rem] leading-[1.8] text-ink-soft" data-reveal>
-          <p><strong class="font-semibold text-navy">P.S.</strong> <Lines text="In one evening, you'll watch a landing page, an app, a video and a course get built with AI, and leave knowing exactly where to start. The early bird price of ₦20,000 ends Saturday, December 5, the replay is only for live attendees, and my full-refund promise covers you if you show up and stay to the end. Tap the button, reserve your seat, and I'll see you on the 12th." /></p>
+          <p><strong class="font-semibold text-navy">P.S.</strong> <Lines text="Thirty days from your class, you could have your own website, app or AI agent live and working, built one on one with me. There are only 12 seats, the class starts as soon as they're filled, and my full-refund promise covers you if you show up and stay to the end of the class. Tap the button, reserve your seat, and I'll see you in class." /></p>
           <div class="mt-8">
             <Cta showPrice={false} />
           </div>
