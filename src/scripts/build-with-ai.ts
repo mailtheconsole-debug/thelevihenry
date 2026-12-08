@@ -45,14 +45,17 @@ if (root) {
   if (headerCta) headerCta.hidden = phase === 'closed';
   if (sticky) sticky.hidden = phase === 'closed';
 
-  // Mobile sticky bar: shows once the visitor has scrolled into the page, and hides
-  // whenever a full set of register buttons ([data-cta-zone]) is already on screen,
-  // so the same buttons never appear twice.
+  // Mobile sticky bar: the price stays out of sight until the visitor has reached the
+  // value stack (#pricing). After that the bar shows, except while a full set of register
+  // buttons ([data-cta-zone]) is already on screen, so the same buttons never appear twice.
   const zones = root.querySelectorAll('[data-cta-zone]');
+  const pricing = root.querySelector('#pricing');
   if (sticky && 'IntersectionObserver' in window) {
     const onScreen = new Set<Element>();
+    let seenPricing = false;
     const update = () => {
-      const show = window.scrollY > 320 && onScreen.size === 0;
+      if (!seenPricing && pricing && pricing.getBoundingClientRect().top < window.innerHeight * 0.6) seenPricing = true;
+      const show = seenPricing && window.scrollY > 320 && onScreen.size === 0;
       sticky.classList.toggle('translate-y-full', !show);
       sticky.setAttribute('aria-hidden', show ? 'false' : 'true');
       sticky.querySelectorAll('a').forEach((a) => (show ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
@@ -65,6 +68,21 @@ if (root) {
     window.addEventListener('scroll', update, { passive: true });
     update();
   }
+
+  // VSL: swap the tap-to-play panel for the Bunny player only when tapped.
+  root.querySelectorAll<HTMLButtonElement>('[data-vsl]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.vslSrc;
+      if (!src) return;
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      frame.title = 'Build With AI: what happens in the training';
+      frame.allow = 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.className = 'absolute inset-0 h-full w-full border-0';
+      btn.replaceWith(frame);
+    }, { once: true });
+  });
 
   fbq('track', 'ViewContent', { content_name: 'Build With AI' });
 }
