@@ -24,9 +24,10 @@ const OG_IMAGE = '/assets/brand/og-default.jpg'; // [OG IMAGE PATH]
 // VSL (Bunny Stream). Paste the video ID to show it in the hero; leave it empty to hide the
 // slot on the live site (a dashed placeholder shows only in local dev). The library is the
 // same Bunny Stream library the Remote SDR VSL uses. Set the aspect to '9/16' for a vertical video.
-const VSL_LIBRARY = '795716';
-const VSL_ID = ''; // [BUNNY VIDEO ID]
+const VSL_LIBRARY = '836487';
+const VSL_ID = '2e34326b-35fc-4e3a-85ee-09bf80a27695';
 const VSL_ASPECT = '16/9';
+const VSL_THUMB = '/assets/brand/vsl-thumb.webp';
 const showVslSlot = Boolean(VSL_ID) || import.meta.env.DEV;
 
 // [Step 3] Fascination bullets
@@ -147,10 +148,33 @@ const faqs: [string, string][] = [
   ['What happens after the four sessions?', "Before we finish, we plan what you build next on your own. If you want more help, I'll show you how you can keep building with me, or have my team build it for you."],
 ];
 
-const eyebrow ='font-sans text-xs font-bold uppercase tracking-[0.2em] text-navy-600';
+const eyebrow ='font-sans text-xs font-bold uppercase tracking-[0.2em] text-brand';
+
+// Colour tones that cycle across card grids: icon tile + a matching soft card tint.
+const tones = [
+  { tile: 'bg-brand text-white shadow-brand/25', card: 'border-[#cfdcf5] bg-[#f3f7fe]' },
+  { tile: 'bg-[#0f8a6a] text-white shadow-[#0f8a6a]/25', card: 'border-[#c4e6da] bg-[#f0f9f5]' },
+  { tile: 'bg-[#7a3fa0] text-white shadow-[#7a3fa0]/25', card: 'border-[#e0cdec] bg-[#f8f2fb]' },
+  { tile: 'bg-beacon text-navy shadow-beacon/30', card: 'border-[#f6dca6] bg-[#fff8ea]' },
+  { tile: 'bg-[#c2562e] text-white shadow-[#c2562e]/25', card: 'border-[#f0cfc2] bg-[#fdf3ee]' },
+  { tile: 'bg-navy text-white shadow-navy/20', card: 'border-[#d5dbe3] bg-[#f3f5f8]' },
+];
+const tone = (i: number) => tones[i % tones.length];
+
+// Things Levi built with AI, no code. Screenshots in /assets/builds (960x527 crops of the live sites).
+const showcase: [string, string, string, string][] = [
+  ['Relax body wash', 'A product website with a 3D bottle you can turn and pump', 'relaxbodywash.com', 'relax-body-wash'],
+  ['Restored by Rest', 'A sales page for an ebook, with a live discount and checkout', 'restoredbyrest.com', 'restored-by-rest'],
+  ['Hitsound', 'A personal brand website for a music industry consultant', 'hitsoundx.netlify.app', 'hitsound'],
+  ['De Kuchney Villa', 'A hotel website: rooms, gallery, location and reservations', 'dekuchneyvilla.netlify.app', 'de-kuchney-villa'],
+  ['The Fashion Architect', 'A sales page for a pattern making bootcamp', 'pmbootcamp.thefashionarchitect.co', 'fashion-architect'],
+  ['RepActs', 'The website for a sales team platform, with demo booking and an AI chatbot', 'repacts.com', 'repacts'],
+  ['Levi Henry Group', 'My company website: home, about, academy and blog', 'thelevihenry.com', 'levi-henry-group'],
+  ['My learning platform', 'Where my students log in and take their courses', 'learn.thelevihenry.com', 'lhg-learn'],
+];
 const h2 = 'font-serif text-[1.75rem] font-medium leading-tight tracking-tight text-navy sm:text-4xl text-balance';
 const body = 'text-[1.05rem] leading-[1.8] text-ink-soft';
-const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
+const check = 'mt-0.5 h-6 w-6 shrink-0 rounded-full bg-[#0f8a6a] p-1 text-white';
 ---
 
 <Base
@@ -196,11 +220,16 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
             </div>
             <div class="relative overflow-hidden rounded-2xl bg-navy shadow-2xl shadow-navy/25 ring-1 ring-navy/10" style={`aspect-ratio: ${VSL_ASPECT};`}>
               {VSL_ID ? (
-                <button type="button" data-vsl data-vsl-src={`https://iframe.mediadelivery.net/embed/${VSL_LIBRARY}/${VSL_ID}?autoplay=true&preload=true&responsive=true`} class="panel-brand group absolute inset-0 flex w-full flex-col items-center justify-center text-white" aria-label="Play the video: what happens in the training">
-                  <span class="flex h-16 w-16 items-center justify-center rounded-full bg-white text-navy shadow-xl transition group-hover:scale-105 sm:h-20 sm:w-20">
-                    <svg class="ml-1 h-7 w-7 sm:h-8 sm:w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                <button type="button" data-vsl data-vsl-src={`https://player.mediadelivery.net/embed/${VSL_LIBRARY}/${VSL_ID}?autoplay=true&preload=true&responsive=true`} class="group absolute inset-0 block w-full cursor-pointer" aria-label="Play the video: what happens in the training">
+                  {/* Thumbnail: rendered from the VSL deck's look (public/assets/brand/vsl-thumb.webp, 1280x720). */}
+                  <img src={VSL_THUMB} alt="" width="1280" height="720" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+                  {/* Play button sits low on the photo: clear of the headline and the face. */}
+                  <span class="absolute left-[78.5%] top-[80%] -translate-x-1/2 -translate-y-1/2">
+                    <span class="absolute inset-0 rounded-full bg-beacon/60 motion-safe:animate-ping" aria-hidden="true"></span>
+                    <span class="relative flex h-14 w-14 items-center justify-center rounded-full bg-beacon text-navy shadow-xl ring-4 ring-white/80 transition group-hover:scale-105 sm:h-20 sm:w-20">
+                      <svg class="ml-1 h-6 w-6 sm:h-8 sm:w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                    </span>
                   </span>
-                  <span class="mt-4 font-sans text-sm font-bold uppercase tracking-[0.14em]">Watch: what happens in the training</span>
                 </button>
               ) : (
                 <div class="absolute inset-0 flex flex-col items-center justify-center border-2 border-dashed border-white/30 text-center text-white/70">
@@ -227,7 +256,7 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
     </section>
 
     <!-- [Step 3] Intrigue -->
-    <section id="discover" class="scroll-mt-16 border-b border-line bg-paper">
+    <section id="discover" class="scroll-mt-16 border-b border-line" style="background: linear-gradient(180deg, #eef8f3 0%, #fbf9f4 100%);">
       <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16 lg:py-20">
         <p class={eyebrow} data-reveal>In the training you'll discover</p>
         <ul class="mt-7 grid gap-4">
@@ -258,15 +287,15 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
     </section>
 
     <!-- [Step 4b] Why now: same technology, two realities -->
-    <section class="border-b border-line bg-paper">
+    <section class="border-b border-line" style="background: linear-gradient(180deg, #edf3fd 0%, #fbf9f4 100%);">
       <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16 lg:py-20">
         <p class={eyebrow} data-reveal>Why this matters now</p>
         <h2 class={`mt-2 ${h2}`} data-reveal><Lines text="The same AI is replacing some people. And making others unstoppable." gap="mt-1" /></h2>
         <p class={`mt-6 ${body}`} data-reveal><Lines text="Companies are using it to cut jobs. Ordinary people are using it to build what used to take a team and serious money." /></p>
         <ul class="mt-9 grid gap-4">
-          {realities.map(([who, what, icon]) => (
-            <li class="card-raised flex items-center gap-4 rounded-2xl border border-line bg-paper-raised p-5 sm:p-6" data-reveal>
-              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-navy text-white shadow-md shadow-navy/20" aria-hidden="true">
+          {realities.map(([who, what, icon], i) => (
+            <li class={`card-raised flex items-center gap-4 rounded-2xl border p-5 sm:p-6 ${tone(i).card}`} data-reveal>
+              <span class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-md ${tone(i).tile}`} aria-hidden="true">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={roleIcons[icon]} />
               </span>
               <p class="text-[1.02rem] leading-relaxed text-ink-soft"><strong class="block font-serif text-lg font-medium text-navy">{who}</strong>{what}</p>
@@ -287,9 +316,9 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
 
         <p class={`mt-10 ${eyebrow}`} data-reveal>What we'll build together</p>
         <ul class="mt-5 grid grid-cols-2 gap-3 sm:gap-4">
-          {builds.map(([t, d, icon]) => (
-            <li class="card-raised flex flex-col rounded-2xl border border-line bg-paper-raised p-4 sm:p-5" data-reveal>
-              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white shadow-md shadow-navy/20 sm:h-11 sm:w-11" aria-hidden="true">
+          {builds.map(([t, d, icon], i) => (
+            <li class={`card-raised flex flex-col rounded-2xl border p-4 sm:p-5 ${tone(i).card}`} data-reveal>
+              <span class={`flex h-10 w-10 items-center justify-center rounded-xl shadow-md sm:h-11 sm:w-11 ${tone(i).tile}`} aria-hidden="true">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[icon]} />
               </span>
               <p class="mt-3 font-serif text-[1.02rem] font-medium leading-snug text-navy sm:text-lg">{t}</p>
@@ -358,15 +387,44 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
       </div>
     </section>
 
+    <!-- [Step 6b] Proof of the teacher: real builds, made with AI and no code -->
+    <section class="border-b border-line" style="background: linear-gradient(180deg, #f3f0fb 0%, #fbf9f4 100%);">
+      <div class="mx-auto max-w-4xl px-6 py-12 sm:py-16 lg:py-20">
+        <p class={eyebrow} data-reveal>Built with AI. No code.</p>
+        <h2 class={`mt-2 ${h2}`} data-reveal>Here are some of the things I've built.</h2>
+        <p class={`mt-6 ${body}`} data-reveal><Lines text="Every one of these is live right now. I didn't write the code for any of them. I built them with AI, using the same method I'll teach you." /></p>
+        <ul class="mt-9 grid gap-5 sm:grid-cols-2">
+          {showcase.map(([name, what, , img], i) => (
+            <li class={`card-raised overflow-hidden rounded-2xl border ${tone(i).card}`} data-reveal>
+              <div class="flex items-center gap-1.5 border-b border-black/10 bg-[#eceae4] px-3 py-2" aria-hidden="true">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#e0605a]"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#e9b23f]"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#5dbb63]"></span>
+              </div>
+              <img src={`/assets/builds/${img}.webp`} alt={`${name}: ${what}`} width="960" height="527" loading="lazy" decoding="async" class="block aspect-[960/527] w-full object-cover object-top" />
+              <div class="p-4 sm:p-5">
+                <div class="flex items-center gap-2.5">
+                  <span class={`h-2.5 w-2.5 shrink-0 rounded-full ${tone(i).tile.split(' ')[0]}`} aria-hidden="true"></span>
+                  <p class="font-serif text-lg font-medium leading-snug text-navy">{name}</p>
+                </div>
+                <p class="mt-1.5 text-[0.92rem] leading-relaxed text-ink-soft">{what}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-8 text-center font-serif text-xl font-medium text-navy" data-reveal>In our sessions, I'll show you exactly how I built them.</p>
+      </div>
+    </section>
+
     <!-- [Step 7] Benefits -->
-    <section class="border-b border-line">
+    <section class="border-b border-line" style="background: linear-gradient(180deg, #fff4df 0%, #f4f1ea 100%);">
       <div class="mx-auto max-w-5xl px-6 py-12 sm:py-16 lg:py-20">
         <p class={eyebrow} data-reveal>What changes for you</p>
         <h2 class={`mt-2 ${h2}`} data-reveal>Imagine needing something built and simply building it.</h2>
         <div class="mt-9 grid gap-4 sm:grid-cols-2">
-          {benefits.map(([t, d, icon]) => (
-            <div class="card-raised flex gap-4 rounded-2xl border border-line bg-paper-raised p-5 sm:p-6" data-reveal>
-              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy text-white shadow-md shadow-navy/20" aria-hidden="true">
+          {benefits.map(([t, d, icon], i) => (
+            <div class={`card-raised flex gap-4 rounded-2xl border p-5 sm:p-6 ${tone(i + 2).card}`} data-reveal>
+              <span class={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-md ${tone(i + 2).tile}`} aria-hidden="true">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[icon]} />
               </span>
               <div>
@@ -408,8 +466,8 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
         <!-- Value stack, laid out like a receipt: each item on its own line with its price. -->
         <div class="card-raised mt-9 overflow-hidden rounded-2xl border border-line bg-paper-raised" data-reveal>
           <!-- 1. The live training -->
-          <div class="border-b border-line bg-navy/[0.03] px-5 py-3 sm:px-6">
-            <p class="font-sans text-[0.7rem] font-bold uppercase tracking-[0.18em] text-navy-600">1 · The live training</p>
+          <div class="border-b border-line bg-brand/[0.08] px-5 py-3 sm:px-6">
+            <p class="font-sans text-[0.7rem] font-bold uppercase tracking-[0.18em] text-brand">1 · The live training</p>
           </div>
           <div class="flex items-baseline justify-between gap-4 px-5 py-4 sm:px-6">
             <div>
@@ -420,8 +478,8 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
           </div>
 
           <!-- 2. The private sessions, one line each -->
-          <div class="border-y border-line bg-navy/[0.03] px-5 py-3 sm:px-6">
-            <p class="font-sans text-[0.7rem] font-bold uppercase tracking-[0.18em] text-navy-600">2 · Your private 1-hour sessions with me</p>
+          <div class="border-y border-line bg-[#0f8a6a]/[0.09] px-5 py-3 sm:px-6">
+            <p class="font-sans text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#0b6e54]">2 · Your private 1-hour sessions with me</p>
           </div>
           {sessions.map(([t, d]) => (
             <div class="flex items-baseline justify-between gap-4 border-b border-line/70 px-5 py-3.5 sm:px-6">
@@ -438,8 +496,8 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
           </div>
 
           <!-- 3. Bonuses -->
-          <div class="border-y border-line bg-navy/[0.03] px-5 py-3 sm:px-6">
-            <p class="font-sans text-[0.7rem] font-bold uppercase tracking-[0.18em] text-navy-600">3 · Bonuses</p>
+          <div class="border-y border-line bg-[#7a3fa0]/[0.08] px-5 py-3 sm:px-6">
+            <p class="font-sans text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#6a3590]">3 · Bonuses</p>
           </div>
           {bonuses.map(([t, d, v]) => (
             <div class="flex items-baseline justify-between gap-4 border-b border-line/70 px-5 py-3.5 last:border-b-0 sm:px-6">
@@ -523,7 +581,7 @@ const check = 'mt-1 h-5 w-5 shrink-0 text-brand';
             <details class="card-raised group rounded-xl border border-line bg-paper-raised px-5" data-reveal>
               <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-4 font-semibold text-navy [&::-webkit-details-marker]:hidden">
                 {q}
-                <span aria-hidden="true" class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-navy/[0.06] text-lg text-navy-600 transition group-open:rotate-45">+</span>
+                <span aria-hidden="true" class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-lg text-white transition group-open:rotate-45">+</span>
               </summary>
               <p class="pb-5 text-[0.97rem] leading-[1.75] text-ink-soft"><Lines text={a} gap="mt-2" /></p>
             </details>
