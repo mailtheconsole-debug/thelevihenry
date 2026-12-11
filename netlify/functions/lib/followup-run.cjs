@@ -15,6 +15,9 @@ const {
   lastEmailAt,
   watDay,
   SITE,
+  EMAIL_STEPS,
+  PHASE2_STEPS,
+  CHRISTMAS_STEP,
 } = require("./followup-content.cjs");
 const { sendEmail } = require("./mailer.cjs");
 
@@ -30,6 +33,7 @@ function buildReport(leads) {
   let progressedPastEmail1 = 0;
   const nextStepDist = {};
   const furthestSentDist = {};
+  const everSentDist = {}; // how many active leads have each step anywhere in emailsSent
   let whatsappDue = 0;
   for (const lead of leads) {
     if (lead.status !== "active") continue;
@@ -38,6 +42,7 @@ function buildReport(leads) {
     const sent = lead.emailsSent || [];
     const furthest = sent.length ? Math.max(...sent) : 0;
     furthestSentDist[furthest] = (furthestSentDist[furthest] || 0) + 1;
+    for (const s of sent) everSentDist[s] = (everSentDist[s] || 0) + 1;
     if (sent.some((s) => s >= 2)) progressedPastEmail1++;
     const step = lead.email ? nextDueEmail(lead) : null;
     if (step) {
@@ -55,6 +60,7 @@ function buildReport(leads) {
     progressedPastEmail1,
     nextStepDist,
     furthestSentDist,
+    everSentDist,
     whatsappDue,
     today: (() => {
       const p = planSends(leads);
@@ -184,6 +190,52 @@ async function sendDue(leads, { cap = Infinity, force = false, monitor = false }
   return { emailsSent, whatsappDue, remaining, emailed };
 }
 
+// One-off catch-up: send a specific past step to every active lead who has moved PAST it
+// without receiving it (they have a later step but not this one), bypassing the once-a-day
+// guard. For a calendar day the scheduler skipped (e.g. the Dec 10 2026 step-18 skip, when
+// GitHub fired just before and just after WAT midnight and missed the whole day between).
+// Stamps emailsSent so it never double-sends, but deliberately does NOT stamp nurtureSentAt:
+// a catch-up must not spend the lead's 7-in-7 weekly budget, so the next day's normal send
+// can never be blocked by it. `monitor` mails the monitor inbox one copy.
+async function broadcastStep(leads, { stepNum, monitor = false } = {}) {
+  const all = [...EMAIL_STEPS, ...PHASE2_STEPS, CHRISTMAS_STEP].filter(Boolean);
+  const step = all.find((s) => s.step === stepNum);
+  if (!step) return { emailsSent: 0, emailed: [], targeted: 0, remaining: 0 };
+
+  const targets = leads.filter(
+    (l) =>
+      l.status === "active" &&
+      l.email &&
+      !(l.emailsSent || []).includes(stepNum) &&
+      (l.emailsSent || []).some((s) => s > stepNum)
+  );
+  let emailsSent = 0;
+  const emailed = [];
+  const stepsSent = new Map();
+  for (const lead of targets) {
+    const unsubUrl = `${SITE}/.netlify/functions/followup-unsub?token=${lead.unsubToken}`;
+    const { subject, html } = renderEmail(step, lead, unsubUrl);
+    const ok = await sendEmail({ to: lead.email, subject, html });
+    await new Promise((r) => setTimeout(r, 250)); // pace under Resend's rate limit
+    if (!ok) continue;
+    const at = new Date().toISOString();
+    lead.emailsSent = [...new Set([...(lead.emailsSent || []), stepNum])];
+    lead.updatedAt = at; // intentionally not nurtureSentAt (see note above)
+    try {
+      await putLead(lead);
+      emailsSent++;
+      emailed.push(lead.email);
+      stepsSent.set(step.step, step);
+    } catch (e) {
+      console.error("broadcastStep: could not stamp", lead.email, e);
+    }
+  }
+
+  if (monitor && stepsSent.size) await sendMonitorCopies(leads, stepsSent, emailed);
+
+  return { emailsSent, emailed, targeted: targets.length, remaining: targets.length - emailsSent };
+}
+
 // ONE copy per run (the highest step sent, so the year-end email when there is one), to
 // save the daily email allowance. Skipped when the monitor address got a real one this run.
 async function sendMonitorCopies(leads, stepsSent, emailed) {
@@ -229,4 +281,4 @@ async function nudgeLevi(whatsappDue, key) {
   });
 }
 
-module.exports = { buildReport, sendDue, nudgeLevi, planSends, dailyCap };
+module.exports = { buildReport, sendDue, broadcastStep, nudgeLevi, planSends, dailyCap };

@@ -14,7 +14,7 @@
 // does no work.
 
 const { listLeads } = require("./lib/leadstore.cjs");
-const { sendDue, nudgeLevi } = require("./lib/followup-run.cjs");
+const { sendDue, broadcastStep, nudgeLevi } = require("./lib/followup-run.cjs");
 const { sendDue: sendDueMasterclass } = require("./lib/masterclass-run.cjs");
 
 exports.handler = async (event) => {
@@ -32,6 +32,21 @@ exports.handler = async (event) => {
   } catch (e) {
     console.error("followup-send-background: could not list leads", e);
     return { statusCode: 200, body: "no store" };
+  }
+
+  // ?step=N (still key-gated) is a one-off catch-up: broadcast that specific past step to
+  // every active lead who moved past it without getting it (a day the scheduler skipped).
+  // It does that and nothing else, and does not touch the weekly cap.
+  if (q.step) {
+    const stepNum = Number(q.step);
+    const r = await broadcastStep(leads, { stepNum, monitor: true });
+    console.log(
+      `followup-send-background: broadcast step ${stepNum} -> sent ${r.emailsSent}/${r.targeted}`
+    );
+    return {
+      statusCode: 200,
+      body: `broadcast step ${stepNum}: sent ${r.emailsSent}/${r.targeted}`,
+    };
   }
 
   // ?now=1 (still key-gated) pushes today's due emails even on an off day. Every run also
