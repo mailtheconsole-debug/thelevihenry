@@ -10,13 +10,14 @@ name: Follow-up emails
 #   value = the same FOLLOWUP_KEY set in Netlify.
 
 on:
-  schedule:
-    # 07:00 UTC = 8am Lagos (WAT), daily. Kept early on purpose: GitHub often starts
-    # scheduled runs hours late (the 6pm slot ran 6-7h late in Dec 2026, past midnight
-    # WAT), and the nurture's Mon/Thu/Sat send-gate reads the WAT weekday at run time.
-    # An early slot keeps even a late run on the intended day.
-    - cron: "0 7 * * *"
-  workflow_dispatch: {} # manual "Run workflow" button
+  # Daily trigger moved to cron-job.org (fires on time at 9am WAT). GitHub's scheduled
+  # runs were landing 11-17h late, around midnight WAT: a bad send hour, and right on the
+  # 23:00 UTC date boundary the year-end calendar keys off, which caused duplicate and
+  # skipped days (Dec 2026). Schedule disabled here; the manual button stays as a backup
+  # catch-up that hits the same function.
+  #   schedule:
+  #     - cron: "0 7 * * *"
+  workflow_dispatch: {} # manual "Run workflow" button (backup catch-up)
 
 concurrency:
   group: followup-emails
