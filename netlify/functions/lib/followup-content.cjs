@@ -204,18 +204,19 @@ const YEAR_END_CALENDAR = [
   ["2026-12-18", 26],
   ["2026-12-19", 27],
   ["2026-12-20", 28],
-  ["2026-12-21", 29],
-  ["2026-12-22", 30],
-  ["2026-12-23", 31],
-  // Dec 24: none. Dec 25: Christmas (CHRISTMAS_STEP).
-  ["2026-12-26", 32],
-  ["2026-12-27", 33],
-  ["2026-12-28", 34],
-  ["2026-12-29", 35],
-  ["2026-12-30", 36],
-  ["2026-12-31", 17],
+  // Dec 21-31: year-end sale push (Levi, Dec 21). Steps 200-208 replace the teaching run.
+  ["2026-12-21", 200],
+  ["2026-12-22", 201],
+  ["2026-12-23", 202],
+  // Dec 24 and Dec 25: no email at all (Levi, Dec 21: skip both, no Christmas email this run).
+  ["2026-12-26", 203],
+  ["2026-12-27", 204],
+  ["2026-12-28", 205],
+  ["2026-12-29", 206],
+  ["2026-12-30", 207],
+  ["2026-12-31", 208],
 ];
-const NO_SEND_DATES = new Set(["2026-12-24"]);
+const NO_SEND_DATES = new Set(["2026-12-24", "2026-12-25"]);
 const CHRISTMAS_DATE = "2026-12-25";
 const CHRISTMAS_STEP = {
   step: 100,
@@ -591,6 +592,119 @@ const PHASE2_STEPS = [
       "Save this email. It is the whole job on one page.",
       "Levi",
       `P.S. If you want the coaching and the full system behind all of it, the course is here: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+    ],
+  },
+  // Year-end sale push (Dec 21-31). Replaces the teaching emails on those days via the
+  // calendar below; steps 200-208 so they never collide with the 13-36 teaching run.
+  {
+    step: 200,
+    subject: "₦20,000 off the Remote SDR course until 31 December",
+    paras: [
+      "{{first_name}},",
+      "The full Remote SDR Training is ₦40,000 right now. The normal price is ₦60,000. This is my year-end sale, a ₦20,000 discount, and it runs until 31 December. At 11:59pm on the 31st the price goes back to ₦60,000 on its own.",
+      "You signed up for the free training because earning from a remote sales role caught your attention. This is the part where you build the skill for real: the outreach, the calls, the tools these companies use, and the coaching to go after the roles the right way.",
+      "A new year is a few days out. If a different kind of 2027 is what you are after, this is a cheap place to start, and the cheapest it will be.",
+      `Get it at ₦40,000 here: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 201,
+    subject: "your 2027 list, and ₦20,000 off the skill that funds it",
+    paras: [
+      "{{first_name}},",
+      "In a few days you will write down what you want for 2027. Those lists tend to look the same every year, and by February most of them have gone quiet.",
+      "They go quiet for one reason. Nothing underneath them changed. Same income, same room, same week, so the big plans have nothing to stand on.",
+      "One line on the list holds up the others: more money, earned in a currency that keeps its value. Put that in place and the rest stops being a wish. The move you want to make, the help you want to send home, the room to breathe, all of it gets easier once the money is there.",
+      "A remote SDR role is one of the clearest ways into that from your room in Nigeria. No degree, no years of experience, three skills you can learn.",
+      `The course is ₦40,000 until the 31st, then ₦60,000: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 202,
+    subject: "₦40,000 to earn in a currency the naira cannot touch",
+    paras: [
+      "{{first_name}},",
+      "2027 is an election year here. You already know what that season tends to do. The naira moves, prices move, and nobody can tell you with a straight face which way the country goes.",
+      "You cannot control any of that. You can control one thing: whether your income rises and falls with the naira, or sits in dollars or pounds and barely feels it.",
+      "That is the quiet advantage of a remote role with a US, UK, or Canadian company. You are paid in their currency, from here. When the news is heavy, your pay is not part of the story.",
+      `This is the skill that gets you there, and it is ₦40,000 until the 31st: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 203,
+    subject: "what your ₦40,000 actually buys (₦20,000 off)",
+    paras: [
+      "{{first_name}},",
+      "Fair question before you spend ₦40,000: what is inside, and is it worth it.",
+      "Here is the honest version. The Remote SDR Training teaches you to do the job a remote Sales Development Rep does for an international company: find the right people, reach out so they reply, book the calls, and handle the tools these teams expect you to know. You get the lessons and the coaching to go after the roles properly.",
+      "Now the number next to it. These seats pay in foreign currency, in a range that makes ₦40,000 look small inside your first month on the job. I will not promise you a role or a salary, and nobody honest will. What you get is the skill and the coaching. The rest is you going after it.",
+      "At ₦40,000 instead of ₦60,000, the cost of trying is as low as it gets. The sale ends 31 December.",
+      `See everything inside: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 204,
+    subject: "you can do this, and it is ₦40,000 until the 31st",
+    paras: [
+      "{{first_name}},",
+      "The thing that stops most people from starting is a quiet belief that they are not qualified. No degree. No sales background. Not enough experience.",
+      "Here is the truth about this role. It comes down to three skills: writing a message someone wants to reply to, holding a conversation on a call, and following a simple process every day. If you can do those, you can do this. The companies hiring remote SDRs care that you can do the work, and that is it.",
+      "I started exactly where you are sitting. The course is the path I wish someone had handed me: the system, the scripts, and the coaching, so you are not guessing your way through it.",
+      `It is ₦40,000 until the 31st: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 205,
+    subject: "earn abroad without leaving, ₦40,000 until the 31st",
+    paras: [
+      "{{first_name}},",
+      "A lot of people your age are trying to leave. The visas, the flights, the savings spent, the starting over in a place where nobody knows your name. For some of them it works. For plenty it is years of stress for a maybe.",
+      "There is a quieter door, and it is open right now. A remote role with a US, UK, or Canadian company pays you in their currency while you stay in your own home, near your own people. The same foreign income, with none of the uprooting.",
+      "That is what this course points you at: the skill to get hired for one of those seats from your room in Nigeria.",
+      `It is ₦40,000 until the 31st, then ₦60,000: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 206,
+    subject: "₦40,000 ends in two days: picture this time next year",
+    paras: [
+      "{{first_name}},",
+      "Picture this same week a year from now. December 2027, winding down, you looking back at the twelve months behind you.",
+      "There are two versions of it. In one, nothing moved. Same work, same pay, same quiet worry every time the prices climb. In the other, you spent the year building a skill that pays in foreign currency, and the money questions keeping you up tonight are a good deal smaller.",
+      "What separates those two versions is not luck or connections. It is whether you start. A year is long enough to go from nothing to hired if you begin now and keep showing up.",
+      `The course is where you begin, and it is ₦40,000 until the 31st: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 207,
+    subject: "₦40,000 closes tomorrow night, then back to ₦60,000",
+    paras: [
+      "{{first_name}},",
+      "The year-end sale closes tomorrow, 31 December, at 11:59pm.",
+      "After that the Remote SDR Training goes back to ₦60,000. Right now it is ₦40,000, a ₦20,000 discount.",
+      "If you have watched the free training and you know this is the direction you want, there is no reason to pay ₦60,000 next week for the same course that is ₦40,000 today.",
+      `Step in before it closes: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
+  {
+    step: 208,
+    subject: "last day: ₦40,000 ends tonight, then it is ₦60,000",
+    paras: [
+      "{{first_name}},",
+      "Today is the last day.",
+      "At 11:59pm tonight the year-end sale closes and the Remote SDR Training goes back to ₦60,000. Right now it is ₦40,000.",
+      "Nothing about the course changes tomorrow. The price does. This is the last stretch to start 2027 with the skill already in your hands instead of sitting on next year's list.",
+      `Begin here while it is ₦40,000: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "See you inside,",
+      "Levi",
     ],
   },
 ];
