@@ -14,7 +14,7 @@
 // does no work.
 
 const { listLeads } = require("./lib/leadstore.cjs");
-const { sendDue, broadcastStep, nudgeLevi } = require("./lib/followup-run.cjs");
+const { sendDue, broadcastStep, resendStep, nudgeLevi } = require("./lib/followup-run.cjs");
 const { sendDue: sendDueMasterclass } = require("./lib/masterclass-run.cjs");
 
 exports.handler = async (event) => {
@@ -47,6 +47,16 @@ exports.handler = async (event) => {
       statusCode: 200,
       body: `broadcast step ${stepNum}: sent ${r.emailsSent}/${r.targeted}`,
     };
+  }
+
+  // One-off: resend the Dec 21 announce (step 200) at the 9am cron run, because the first send
+  // went out at 3am by a mistaken manual trigger. Gated to 2026-12-21 at/after 9am WAT, so it
+  // fires once on today's scheduled run and is a no-op every other day and on any earlier call.
+  // It stamps nothing, so the Dec 22+ sequence is untouched.
+  const watNow = new Date(Date.now() + 3600000);
+  if (watNow.toISOString().slice(0, 10) === "2026-12-21" && watNow.getUTCHours() >= 9) {
+    const r = await resendStep(leads, { stepNum: 200, monitor: true });
+    console.log(`followup-send-background: resent step 200 -> ${r.emailsSent}/${r.targeted}`);
   }
 
   // ?now=1 (still key-gated) pushes today's due emails even on an off day. Every run also

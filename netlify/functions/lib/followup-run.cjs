@@ -236,6 +236,37 @@ async function broadcastStep(leads, { stepNum, monitor = false } = {}) {
   return { emailsSent, emailed, targeted: targets.length, remaining: targets.length - emailsSent };
 }
 
+// Resend a specific step to EVERY active lead with an email, whether or not they already
+// have it, bypassing the once-a-day guard. For re-delivering an email that went out at a bad
+// hour (the Dec 21 2026 announce sent at 3am by a mistaken manual trigger). Stamps NOTHING:
+// emailsSent already holds the step, and nurtureSentAt is left alone so the daily sequence and
+// the caps are untouched (the next day's send is never blocked by this). `monitor` mails the
+// monitor inbox one copy.
+async function resendStep(leads, { stepNum, monitor = false } = {}) {
+  const all = [...EMAIL_STEPS, ...PHASE2_STEPS, CHRISTMAS_STEP].filter(Boolean);
+  const step = all.find((s) => s.step === stepNum);
+  if (!step) return { emailsSent: 0, emailed: [], targeted: 0 };
+
+  const targets = leads.filter((l) => l.status === "active" && l.email);
+  let emailsSent = 0;
+  const emailed = [];
+  const stepsSent = new Map();
+  for (const lead of targets) {
+    const unsubUrl = `${SITE}/.netlify/functions/followup-unsub?token=${lead.unsubToken}`;
+    const { subject, html } = renderEmail(step, lead, unsubUrl);
+    const ok = await sendEmail({ to: lead.email, subject, html });
+    await new Promise((r) => setTimeout(r, 250)); // pace under Resend's rate limit
+    if (!ok) continue;
+    emailsSent++;
+    emailed.push(lead.email);
+    stepsSent.set(step.step, step);
+  }
+
+  if (monitor && stepsSent.size) await sendMonitorCopies(leads, stepsSent, emailed);
+
+  return { emailsSent, emailed, targeted: targets.length };
+}
+
 // ONE copy per run (the highest step sent, so the year-end email when there is one), to
 // save the daily email allowance. Skipped when the monitor address got a real one this run.
 async function sendMonitorCopies(leads, stepsSent, emailed) {
@@ -281,4 +312,4 @@ async function nudgeLevi(whatsappDue, key) {
   });
 }
 
-module.exports = { buildReport, sendDue, broadcastStep, nudgeLevi, planSends, dailyCap };
+module.exports = { buildReport, sendDue, broadcastStep, resendStep, nudgeLevi, planSends, dailyCap };
