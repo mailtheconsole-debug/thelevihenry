@@ -711,7 +711,7 @@ const PHASE2_STEPS = [
   // as a second same-day email via ?resend=209, on top of step 207 that went out at 9am.
   {
     step: 209,
-    subject: "₦40,000 for one more day, then it is ₦60,000",
+    subject: "The Discount Ends Tomorrow, then it is ₦60,000",
     paras: [
       "{{first_name}},",
       "The year-end price is almost gone.",
