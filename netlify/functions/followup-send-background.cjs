@@ -59,6 +59,17 @@ exports.handler = async (event) => {
     console.log(`followup-send-background: resent step 200 -> ${r.emailsSent}/${r.targeted}`);
   }
 
+  // ?resend=N (still key-gated) sends step N to EVERY active lead right now, whether or not
+  // they already have it, bypassing the once-a-day guard. For an off-calendar extra blast,
+  // e.g. a second same-day urgency email near a deadline. Stamps nothing, so the daily
+  // sequence and caps are untouched.
+  if (q.resend) {
+    const stepNum = Number(q.resend);
+    const r = await resendStep(leads, { stepNum, monitor: true });
+    console.log(`followup-send-background: resend=${stepNum} -> ${r.emailsSent}/${r.targeted}`);
+    return { statusCode: 200, body: `resend ${stepNum}: ${r.emailsSent}/${r.targeted}` };
+  }
+
   // ?now=1 (still key-gated) pushes today's due emails even on an off day. Every run also
   // mails the monitor inbox a copy of what went out.
   const force = q.now === "1" || q.now === "true";
