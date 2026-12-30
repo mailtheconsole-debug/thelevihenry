@@ -714,7 +714,7 @@ const PHASE2_STEPS = [
     subject: "₦40,000 for one more day, then it is ₦60,000",
     paras: [
       "{{first_name}},",
-      "You are hearing from me twice today on purpose. The year-end price is almost gone.",
+      "The year-end price is almost gone.",
       "After 11:59pm tomorrow, the Remote SDR Training goes back to ₦60,000. Tonight and tomorrow are the last of the ₦40,000.",
       "If you have been telling yourself you will get to it, this is the moment that sentence runs out. The course is the same either way. The only thing that changes is what you pay, and tomorrow it is ₦20,000 more.",
       `Take it at ₦40,000 while it is still here: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
