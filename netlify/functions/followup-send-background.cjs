@@ -17,6 +17,11 @@ const { listLeads } = require("./lib/leadstore.cjs");
 const { sendDue, broadcastStep, resendStep, nudgeLevi } = require("./lib/followup-run.cjs");
 const { sendDue: sendDueMasterclass } = require("./lib/masterclass-run.cjs");
 
+// Bundle marker: bump this when a dependency-only change (e.g. new step in
+// followup-content.cjs) must be picked up, so Netlify rebundles this function
+// instead of reusing a cached bundle keyed on this entry file. 2026-12-31: step 210.
+const BUNDLE_REV = "2026-12-31-step210";
+
 exports.handler = async (event) => {
   const q = (event && event.queryStringParameters) || {};
   const h = (event && event.headers) || {};
