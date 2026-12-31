@@ -721,6 +721,20 @@ const PHASE2_STEPS = [
       "Levi",
     ],
   },
+  // One-off final-hours blast, Dec 31 evening (Levi). NOT in YEAR_END_CALENDAR: it is sent
+  // as a second same-day email via ?resend=210, on top of step 208 that went out at 9am.
+  {
+    step: 210,
+    subject: "final reminder - ₦40,000 ends at midnight tonight",
+    paras: [
+      "{{first_name}},",
+      "At 11:59pm tonight, the ₦40,000 price closes and the Remote SDR Training goes back to ₦60,000. That is a few hours away.",
+      "This is the last reminder I will send. If you have been waiting for a reason or a sign to start, this is it.",
+      "Nothing about the course changes at midnight. The price does, by ₦20,000.",
+      `Step into 2027 with the skill already in your hands: <a href="${COURSE_LINK}">the Remote SDR Training</a>.`,
+      "Levi",
+    ],
+  },
 ];
 
 // WhatsApp is plain text (wa.me carries it as the prefilled message). Lines are joined
