@@ -175,12 +175,53 @@ const showcase: [string, string, string, string][] = [
 const h2 = 'font-serif text-[1.75rem] font-medium leading-tight tracking-tight text-navy sm:text-4xl text-balance';
 const body = 'text-[1.05rem] leading-[1.8] text-ink-soft';
 const check = 'mt-0.5 h-6 w-6 shrink-0 rounded-full bg-[#0f8a6a] p-1 text-white';
+
+// Structured data. The FAQ is built from the same `faqs` array rendered on the
+// page, so the schema can never drift from the visible Q&A. The Course describes
+// the offer for Google course experiences and for AI assistants to cite.
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([q, a]) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const courseLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: 'Build With AI',
+  description:
+    'Learn to build websites, apps, and AI agents with AI in one live 2.5-hour training with Levi Henry, then build with him in four private 1-hour sessions. No coding required. Only 12 seats.',
+  url: 'https://thelevihenry.com/build-with-ai',
+  provider: {
+    '@type': 'Organization',
+    name: 'Levi Henry Group',
+    url: 'https://thelevihenry.com',
+  },
+  inLanguage: 'en',
+  hasCourseInstance: {
+    '@type': 'CourseInstance',
+    courseMode: 'online',
+    courseWorkload: 'PT6H30M',
+  },
+  offers: {
+    '@type': 'Offer',
+    category: 'Paid',
+    price: '50000',
+    priceCurrency: 'NGN',
+    availability: 'https://schema.org/InStock',
+    url: 'https://thelevihenry.com/build-with-ai',
+  },
+};
 ---
 
 <Base
   title="Build With AI: Live Training + 4 Private Sessions | Levi Henry"
-  description="Learn to build websites, apps and AI agents with AI in one live 2.5-hour training with Levi Henry, then build with him in four private 1-hour sessions. No coding. Only 12 seats."
+  description="Learn to build websites, apps and AI agents with AI: one live 2.5-hour training with Levi Henry, then four private 1-hour sessions. No coding. Only 12 seats."
   image={OG_IMAGE}
+  jsonld={[courseLd, faqLd]}
 >
   <header class="sticky top-0 z-40 border-b border-line bg-ivory/85 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">

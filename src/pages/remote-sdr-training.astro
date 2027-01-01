@@ -134,11 +134,42 @@ const embed = (id: string) => `https://iframe.mediadelivery.net/embed/776834/${i
 // controls stripped, so it stays separate from the course library player.
 const vslId = '3eb4eefc-9364-4fc8-9231-f9fb36febcc5';
 const prose = 'mx-auto max-w-4xl px-6';
+
+// Course structured data: helps Google's course experiences and gives AI
+// assistants a clean, factual description of the flagship program to cite.
+const courseLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: 'Remote SDR Training',
+  description:
+    'A step-by-step course that shows Nigerians how to get hired as a remote Sales Development Representative by a US, UK, or Canadian company, even with no sales experience. Covers prospecting, cold calling, and discovery across 8 modules and 116 lessons.',
+  url: 'https://thelevihenry.com/remote-sdr-training',
+  provider: {
+    '@type': 'Organization',
+    name: 'Levi Henry Group',
+    url: 'https://thelevihenry.com',
+  },
+  inLanguage: 'en',
+  hasCourseInstance: {
+    '@type': 'CourseInstance',
+    courseMode: 'online',
+    courseWorkload: 'P18H',
+  },
+  offers: {
+    '@type': 'Offer',
+    category: 'Paid',
+    price: '60000',
+    priceCurrency: 'NGN',
+    availability: 'https://schema.org/InStock',
+    url: 'https://thelevihenry.com/remote-sdr-training',
+  },
+};
 ---
 
 <Base
   title="Remote SDR Training | Get hired as a remote SDR from Nigeria"
-  description="A step-by-step course that shows Nigerians how to get hired as a remote Sales Development Rep by a US, UK, or Canadian company, even with no sales experience. ₦60,000 for the first 100 students."
+  description="A step-by-step course that shows Nigerians how to get hired as a remote SDR by a US, UK, or Canadian company and earn in dollars, even with no sales experience."
+  jsonld={courseLd}
 >
   <!-- Preload the hero background (the LCP element) so it starts loading immediately -->
   <link slot="head" rel="preload" as="image" href="/assets/brand/bg-hero-light.webp" fetchpriority="high" />
