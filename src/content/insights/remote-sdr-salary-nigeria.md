@@ -47,7 +47,7 @@ Rough bands, in US dollars, for remote SDR roles:
 - **Entry remote roles (including many African and early-stage startups):** about **$500 to $1,500 a month** to start. These are the easiest to get with no experience, and they're a real on-ramp.
 - **US, UK, and Canadian software companies on their own pay band:** base commonly **$3,500 to $5,000+ a month**, with OTE pushing higher once commission is in. In US terms that's roughly a $50,000 to $60,000 base and an $80,000 to $100,000 OTE, the standard range for the role in that market.
 
-**What my students typically land:** a first remote role usually comes in around **$1,000 a month base**, earned in dollars. At the Nigerian cost of living that's a strong income to start from a laptop at home, and it's the proof that unlocks the rest. From there the climb is the same for everyone: bank a year of booked meetings, then move onto the higher band.
+**What my students typically land:** a first remote role usually comes in around **$1,000 a month in base pay**, and that's base alone. Book your meetings and commission stacks on top, so real monthly earnings run higher. It lands closer to $1,000 than to the full US band for the reason above, companies price a remote hire by location, and that's understandable. But paid in dollars with commission on top, it's a strong income from a laptop at home on this side of the world, and it's the proof that unlocks the next role, where the numbers climb.
 
 The gap between the entry band and the top band isn't about talent. It's about which door you walked through, and how fast you climb after the first one.
 
