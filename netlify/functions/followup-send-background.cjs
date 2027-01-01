@@ -22,6 +22,12 @@ const { sendDue: sendDueMasterclass } = require("./lib/masterclass-run.cjs");
 // instead of reusing a cached bundle keyed on this entry file. 2026-12-31: step 210.
 const BUNDLE_REV = "2026-12-31-step210";
 
+// PAUSED 2027-01-01 by request: course/nurture emails are paused for now. While this is
+// true the daily send does no work, so the cron-job.org trigger (job 8792289, 9am WAT) can
+// keep pinging harmlessly. To resume: set this to false and redeploy. Nothing else here
+// changed, so the full sequence picks up exactly where it left off on resume.
+const PAUSED = true;
+
 exports.handler = async (event) => {
   const q = (event && event.queryStringParameters) || {};
   const h = (event && event.headers) || {};
@@ -29,6 +35,11 @@ exports.handler = async (event) => {
   if (!process.env.FOLLOWUP_KEY || key !== process.env.FOLLOWUP_KEY) {
     console.error("followup-send-background: bad or missing key");
     return { statusCode: 401, body: "nope" };
+  }
+
+  if (PAUSED) {
+    console.log("followup-send-background: PAUSED, no emails sent");
+    return { statusCode: 200, body: "paused" };
   }
 
   let leads = [];
