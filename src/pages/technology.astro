@@ -1,0 +1,237 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BandTexture from '../components/BandTexture.astro';
+
+// What we do — service grid.
+const services = [
+  { t: 'Web design', d: 'Sites that read as credible and are built to convert, designed around your brand and the customer you want.' },
+  { t: 'Web development', d: 'Fast, custom-built sites and web apps. No bloated page builders, no template you spend your days fighting.' },
+  { t: 'Custom app building', d: 'Internal tools, dashboards, and customer-facing apps built to do the specific job your business actually needs.' },
+  { t: 'Technology consulting', d: 'Straight advice on your stack and your roadmap: what to build, what to buy, and what to drop.' },
+  { t: 'Integrations & automation', d: 'Connect the tools you already use so data moves on its own and nothing falls through the cracks.' },
+  { t: 'AI-native builds', d: 'We build with modern AI workflows, which means less time, lower cost, and faster turnaround than a traditional agency.' },
+  { t: 'Payments & revenue systems', d: 'Checkout, payments, CRM, and the plumbing that turns a site from a brochure into something that collects money.' },
+  { t: 'Hosting, deployment & support', d: 'Set up to run reliably and stay out of your way, with support on hand when you need changes made.' },
+];
+
+// How we work — steps.
+const steps = [
+  { n: '01', t: 'Start with a conversation', d: 'We get clear on the business and the decision in front of you before anyone talks tools.' },
+  { n: '02', t: 'A straight recommendation', d: 'Build, buy, or skip, with the reasoning, so you make the call with your eyes open.' },
+  { n: '03', t: 'We build it', d: 'Designed and built end to end with an AI-native workflow, so it moves fast and it stays yours.' },
+  { n: '04', t: 'Handover and support', d: 'You own what we build. We stay available for changes as the business grows.' },
+];
+
+// Proof — tech/skill chips per build.
+const repactsStack = ['Custom web app', 'CRM pipeline', 'Dashboards', 'Accounts & auth', 'Hosting & deploy', 'AI-native build'];
+const siteStack = ['Site architecture', 'Headless content', 'SEO & schema', 'Performance', 'Hosting & deploy'];
+const musicStack = ['Site architecture', 'Headless CMS', 'Interactive offer tool', 'Hosting & deploy', 'AI-native build', 'Payments (next)'];
+const chip = 'inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3 py-1 font-sans text-xs font-medium text-white/70';
+
+const faqs = [
+  {
+    q: 'Should I build a custom website or use a template?',
+    a: 'It depends on what the site has to do. If it just needs to exist, a template is often the right call, and we will tell you so. If it has to convert, carry a sales conversation, or do something specific, custom pays for itself. We help you decide before you spend.',
+  },
+  {
+    q: 'Do I actually need a custom app?',
+    a: 'Often, no. A lot of what people want to build already exists as software you can buy. When your process is genuinely different, or the tools on the market do not fit, that is when a custom app earns its place. We will be honest about which situation you are in.',
+  },
+  {
+    q: 'When is it smarter to buy off-the-shelf?',
+    a: 'Whenever a proven tool does the job for less than it would cost you to build and maintain your own. Most businesses over-build. We point you to what to buy so your budget goes to the few things worth building.',
+  },
+  {
+    q: 'Can you work with the tools I already use?',
+    a: 'Yes. We work with your existing stack, connect it, and fix what is broken before recommending anything new.',
+  },
+  {
+    q: 'Do you only build, or do you also advise?',
+    a: 'Both, and the advice comes first. Plenty of engagements end with us saving you a build you did not need.',
+  },
+  {
+    q: 'How much does it cost?',
+    a: 'It depends on scope, so we set pricing together once we understand what you actually need. Book a conversation and we will map it out first.',
+  },
+];
+
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Web Design, Development & Technology Consulting',
+  serviceType: 'Technology consulting and custom software development',
+  provider: { '@type': 'Organization', name: 'Levi Henry Group', url: 'https://thelevihenry.com' },
+  areaServed: ['NG', 'US', 'GB', 'CA'],
+  description:
+    'Web design, web development, and custom app building for businesses and brands, plus technology consulting on what to build, what to buy, and what to skip. Led by Levi Henry Group.',
+  url: 'https://thelevihenry.com/technology',
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<Base
+  title="Technology: Web Design, Development & Build vs Buy Consulting | Levi Henry Group"
+  description="Web design, web development, and custom apps for businesses and brands, with straight advice on what to build, what to buy, and what to skip. Book a technology conversation."
+  jsonld={[serviceLd, faqLd]}
+>
+  <Header />
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="mx-auto grid max-w-7xl 2xl:max-w-[100rem] items-center gap-10 px-6 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
+      <div>
+        <p data-reveal class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-navy-600">Technology</p>
+        <h1 data-reveal class="mt-4 font-serif text-4xl font-medium leading-[1.07] tracking-tight text-navy sm:text-5xl">Build the right thing. Buy the rest.</h1>
+        <p data-reveal class="mt-5 max-w-xl text-lg text-ink-soft">Web design, web development, and custom apps for businesses and brands. Before we build anything, you get a straight answer on what is worth building, what you should simply buy, and what to skip. Then we build the part that actually moves your business forward.</p>
+        <div data-reveal class="mt-7 flex flex-wrap gap-4">
+          <a href="/book-discovery" class="btn-primary inline-flex items-center gap-2 rounded-sm px-7 py-3.5 font-sans text-sm font-semibold text-white">Book a technology conversation <span>&rarr;</span></a>
+          <a href="#work" class="inline-flex items-center rounded-sm border border-navy px-7 py-3.5 font-sans text-sm font-semibold text-navy transition hover:bg-navy hover:text-white">See what we've built</a>
+        </div>
+      </div>
+      <figure class="group m-0 overflow-hidden rounded-lg bg-navy shadow-2xl shadow-navy/30" data-reveal>
+        <img src="/assets/photos/portrait-standing.webp" alt="Levi Henry, technology consultant and builder" width="1360" height="1700" class="aspect-[4/5] w-full object-cover transition-transform duration-[var(--dur-hover)] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+      </figure>
+    </section>
+
+    <!-- THE APPROACH: build vs buy -->
+    <section class="border-t border-line bg-paper">
+      <div class="mx-auto max-w-7xl 2xl:max-w-[100rem] px-6 py-16 lg:py-20">
+        <div class="max-w-3xl" data-reveal>
+          <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-navy-600">The approach</p>
+          <h2 class="mt-3 font-serif text-3xl font-medium leading-tight tracking-tight text-navy sm:text-4xl">Most people get the first decision wrong.</h2>
+          <p class="mt-5 text-lg leading-relaxed text-ink-soft">Ask a developer to build something and they build it, whether or not you needed it. That is how businesses end up paying for custom tools they could have bought in an afternoon, and settling for cheap templates where they needed something real.</p>
+          <p class="mt-4 text-lg leading-relaxed text-ink-soft">We start with the decision itself: build, buy, or skip. You only spend on building what earns its place, and you leave with a plan that fits the business, not the invoice.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT WE DO -->
+    <section class="border-t border-line">
+      <div class="mx-auto max-w-7xl 2xl:max-w-[100rem] px-6 py-16 lg:py-20">
+        <div class="max-w-2xl" data-reveal>
+          <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-navy-600">What we do</p>
+          <h2 class="mt-3 font-serif text-3xl font-medium leading-tight tracking-tight text-navy sm:text-4xl">Design, build, and the advice that comes first.</h2>
+          <p class="mt-4 max-w-2xl text-ink-soft">From a single landing page to a full custom app, and the technology consulting to make sure you are building the right thing in the first place.</p>
+        </div>
+        <div class="mt-10 flex flex-wrap gap-4">
+          {services.map((s) => (
+            <div class="grow basis-full rounded-lg border border-line bg-paper-raised p-6 transition duration-300 hover:-translate-y-1 hover:border-navy-600/40 hover:shadow-xl hover:shadow-navy/10 sm:basis-[calc((100%_-_1rem)/2)] lg:basis-[calc((100%_-_3rem)/4)]" data-reveal>
+              <strong class="block font-bold text-navy">{s.t}</strong>
+              <span class="mt-2 block text-[0.95rem] leading-relaxed text-ink-soft">{s.d}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW WE WORK -->
+    <section class="border-t border-line bg-paper">
+      <div class="mx-auto max-w-7xl 2xl:max-w-[100rem] px-6 py-16 lg:py-20">
+        <div class="max-w-2xl" data-reveal>
+          <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-navy-600">How we work</p>
+          <h2 class="mt-3 font-serif text-3xl font-medium leading-tight tracking-tight text-navy sm:text-4xl">It starts with a conversation, not a quote.</h2>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((s) => (
+            <div class="rounded-lg border border-line bg-ivory p-6" data-reveal>
+              <span class="font-serif text-3xl font-medium text-navy-600/40">{s.n}</span>
+              <strong class="mt-3 block font-bold text-navy">{s.t}</strong>
+              <span class="mt-2 block text-[0.95rem] leading-relaxed text-ink-soft">{s.d}</span>
+            </div>
+          ))}
+        </div>
+        <p class="mt-8 max-w-2xl text-ink-soft" data-reveal>Pricing depends entirely on scope, so we set it together once we have mapped what you actually need. That starts with a conversation. <a href="/book-discovery" class="font-semibold text-navy underline-offset-4 hover:underline">Book one here</a>.</p>
+      </div>
+    </section>
+
+    <!-- PROOF / WHAT WE'VE BUILT (dark band) -->
+    <section id="work" class="band-dark relative overflow-hidden scroll-mt-24">
+      <BandTexture src="/assets/brand/bg-topo.webp" mirror={false} opacity={0.22} />
+      <div class="relative z-[1] mx-auto max-w-7xl 2xl:max-w-[100rem] px-6 py-16 lg:py-24">
+        <div class="max-w-2xl" data-reveal>
+          <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-brass-soft">What we've built</p>
+          <h2 class="mt-3 font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-4xl">We build real software, not just pages.</h2>
+          <p class="mt-4 max-w-md text-white/60">The quickest way to judge a builder is to look at what they have already shipped.</p>
+        </div>
+        <div class="mt-10 grid gap-5 lg:grid-cols-3">
+          <!-- RepActs -->
+          <article class="flex flex-col rounded-xl border border-white/10 bg-white/5 p-7 shadow-xl shadow-black/20" data-reveal>
+            <span class="font-sans text-xs font-semibold uppercase tracking-widest text-brass-soft">Custom app</span>
+            <h3 class="mt-2 font-serif text-2xl font-medium text-white">RepActs</h3>
+            <p class="mt-3 grow text-[0.95rem] leading-relaxed text-white/70">A full sales-performance platform we designed, built, and run: daily trackers, a CRM pipeline, practice tools, and a team leaderboard. Proof we ship real software, not just websites.</p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              {repactsStack.map((c) => <span class={chip}>{c}</span>)}
+            </div>
+          </article>
+
+          <!-- This site -->
+          <article class="flex flex-col rounded-xl border border-white/10 bg-white/5 p-7 shadow-xl shadow-black/20" data-reveal>
+            <span class="font-sans text-xs font-semibold uppercase tracking-widest text-brass-soft">Web design & build</span>
+            <h3 class="mt-2 font-serif text-2xl font-medium text-white">The site you're reading</h3>
+            <p class="mt-3 grow text-[0.95rem] leading-relaxed text-white/70">This entire website was designed and built in-house with an AI-native workflow: architecture, content, blog, schema, and deploy. What you are looking at is the work.</p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              {siteStack.map((c) => <span class={chip}>{c}</span>)}
+            </div>
+          </article>
+
+          <!-- Music consulting build -->
+          <article class="flex flex-col rounded-xl border border-white/10 bg-white/5 p-7 shadow-xl shadow-black/20" data-reveal>
+            <span class="font-sans text-xs font-semibold uppercase tracking-widest text-brass-soft">Full digital build</span>
+            <h3 class="mt-2 font-serif text-2xl font-medium text-white">Music consulting practice</h3>
+            <p class="mt-3 grow text-[0.95rem] leading-relaxed text-white/70">A full digital home built end to end: site architecture, a CMS the client runs without touching code, and a custom interactive offer tool that runs live on the sales call and closes in the room.</p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              {musicStack.map((c) => <span class={chip}>{c}</span>)}
+            </div>
+          </article>
+        </div>
+        <p class="mt-8 text-sm text-white/60" data-reveal>More design work lives on our <a href="https://creative.thelevihenry.com" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">creative portfolio</a>.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="border-t border-line">
+      <div class="mx-auto max-w-3xl px-6 py-16 lg:py-20">
+        <div data-reveal>
+          <p class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-navy-600">Build or buy</p>
+          <h2 class="mt-3 font-serif text-3xl font-medium leading-tight tracking-tight text-navy sm:text-4xl">Questions people ask first.</h2>
+        </div>
+        <dl class="mt-10 divide-y divide-line border-t border-line">
+          {faqs.map((f) => (
+            <div class="py-6" data-reveal>
+              <dt class="font-serif text-xl font-medium text-navy">{f.q}</dt>
+              <dd class="mt-3 text-ink-soft">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="border-t border-line bg-paper">
+      <div class="mx-auto max-w-7xl 2xl:max-w-[100rem] px-6 py-16 lg:py-20">
+        <div class="band-dark relative overflow-hidden rounded-2xl px-8 py-12 text-center ring-1 ring-white/10 sm:py-14" data-reveal>
+          <div class="beacon-glow"></div>
+          <h2 class="relative z-[1] font-serif text-3xl font-medium leading-tight text-white sm:text-4xl">Have a technology decision in front of you?</h2>
+          <p class="relative z-[1] mx-auto mt-4 max-w-lg text-white/75">Bring it to a conversation. We will tell you what to build, what to buy, and what to skip, then build the part worth building.</p>
+          <div class="relative z-[1] mt-7 flex flex-wrap justify-center gap-4">
+            <a href="/book-discovery" class="inline-flex items-center gap-2 rounded-sm bg-white px-7 py-3.5 font-sans text-sm font-semibold text-navy shadow-lg shadow-black/20 transition hover:bg-ivory-deep">Book a technology conversation <span>&rarr;</span></a>
+            <a href="/contact" class="inline-flex items-center rounded-sm border border-white/40 px-7 py-3.5 font-sans text-sm font-semibold text-white transition hover:bg-white hover:text-navy">Contact us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
