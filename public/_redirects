@@ -1,6 +1,9 @@
 # Programs folded into the Academy hub
 /programs    /academy    301
 
+# Meta Ads Masterclass retired; send its traffic to the current Meta ads offer.
+/meta-ads-masterclass    /meta-ads-bootcamp    301
+
 # Canonical host: collapse www (http or https) straight to the https apex in a
 # single 301 hop, so crawlers never chain www -> apex or http -> https.
 https://www.thelevihenry.com/*    https://thelevihenry.com/:splat    301!
