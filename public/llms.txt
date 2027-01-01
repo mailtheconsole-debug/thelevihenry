@@ -10,14 +10,22 @@ Levi Henry spent 12 years as a music professional in Nigeria (mixing engineer, p
 - [For individuals](https://thelevihenry.com/individuals): Coaching and education for individuals building high-income sales and remote-work skills.
 - [For businesses](https://thelevihenry.com/businesses): Consulting for businesses building or scaling sales development, marketing, and revenue operations.
 - [LHG Academy](https://thelevihenry.com/academy): The online learning platform where students take the course, submit assignments for review, and get coaching.
+- [For founders](https://thelevihenry.com/founders): Go-to-market consulting for early-stage startup founders, taking a built platform to its first paying customers.
+- [Build With AI](https://thelevihenry.com/build-with-ai): A live 2.5-hour training plus four private 1-hour sessions where you build websites, apps, and AI agents with AI, no coding required.
+- [Meta Ads Bootcamp](https://thelevihenry.com/meta-ads-bootcamp): A multi-session program where business owners learn to run their own Meta ads and launch a real campaign.
 
 ## About
 
 - [About Levi Henry](https://thelevihenry.com/about): Levi Henry's background, from 12 years in music to top-performing SDR, Account Executive, and Sales Team Lead at a US tech company, working remotely from Nigeria.
+- [Partners](https://thelevihenry.com/partners): The companies Levi Henry Group works with on customer experience, AI advisory, and technology services.
+- [Contact](https://thelevihenry.com/contact): Get in touch or book a free 30-minute discovery call.
 
 ## Resources
 
-- [Insights (blog)](https://thelevihenry.com/insights): Articles on breaking into remote tech sales, becoming an SDR, and building a sales career.
+- [Insights (blog)](https://thelevihenry.com/insights): Articles on breaking into remote tech sales, becoming an SDR, and running Meta ads.
+- [How to Become a Remote SDR With No Experience](https://thelevihenry.com/insights/how-to-break-into-remote-tech-sales-as-an-sdr): The step-by-step path into remote tech sales as an SDR, with no prior experience.
+- [Three Meta Ads Lessons From a Six-Figure Day With Alex Hormozi](https://thelevihenry.com/insights/meta-ads-three-lessons): What a six-figure sales day teaches about running Meta ads that convert.
+- [What I Did Before I Ran a Single Ad](https://thelevihenry.com/insights/ads-tracking-before-spend): The tracking and groundwork to set up before spending on ads.
 
 ## Optional
 
