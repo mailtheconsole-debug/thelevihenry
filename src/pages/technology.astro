@@ -132,7 +132,7 @@ const faqLd = {
     <!-- HERO -->
     <section class="relative overflow-hidden border-b border-line bg-paper">
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="relative z-[1] mx-auto max-w-3xl px-6 py-20 text-center lg:py-28">
+      <div class="relative z-[1] mx-auto max-w-3xl px-6 pt-20 pb-12 text-center lg:pt-28 lg:pb-14">
         <p data-reveal class="font-sans text-xs font-bold uppercase tracking-[0.25em] text-navy-600">Technology Partner</p>
         <h1 data-reveal class="mx-auto mt-5 max-w-3xl font-serif text-[2.6rem] font-medium leading-[1.05] tracking-tight text-navy sm:text-6xl">Build the right thing.<br />Buy the rest.</h1>
         <p data-reveal class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">We design websites and build web apps and custom software for businesses and brands.<br />Before we build you anything, you get a straight answer on what is worth building and what you are better off buying.<br />Then we build the part that earns it.</p>
@@ -148,6 +148,11 @@ const faqLd = {
           <span class="h-1 w-1 rounded-full bg-navy-600/40"></span>
           <span>Consulting</span>
         </div>
+      </div>
+      <div class="relative z-[1] mx-auto max-w-5xl px-6 pb-16 lg:pb-24" data-reveal>
+        <figure class="m-0 overflow-hidden rounded-2xl ring-1 ring-navy/10 shadow-2xl shadow-navy/25">
+          <img src="/assets/photos/build-vs-buy.webp" alt="Build versus buy: a custom build path and a buy path, each leading to the right technology" width="1672" height="941" class="block h-auto w-full" fetchpriority="high" decoding="async" />
+        </figure>
       </div>
     </section>
 
@@ -212,7 +217,7 @@ const faqLd = {
           </div>
           <svg class="path-fork mt-1 hidden h-11 w-full max-w-3xl text-navy-600 lg:block" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
             <path d="M50 0 V3 M50 3 C50 9 25 5 25 12 M50 3 C50 9 75 5 75 12" fill="none" stroke="currentColor" stroke-width="0.35" opacity="0.35" />
-            <path d="M50 0 V3 M50 3 C50 9 25 5 25 12 M50 3 C50 9 75 5 75 12" fill="none" stroke="var(--color-brass)" stroke-width="0.5" class="path-fork-flow" />
+            <path d="M50 0 V3 M50 3 C50 9 25 5 25 12 M50 3 C50 9 75 5 75 12" fill="none" stroke="var(--color-beacon)" stroke-width="0.5" class="path-fork-flow" />
           </svg>
           <span class="mt-2 block h-8 w-px bg-navy-600/30 lg:hidden"></span>
         </div>
@@ -286,7 +291,7 @@ const faqLd = {
         <div class="mt-2 flex flex-col items-center text-center" data-reveal>
           <svg class="path-fork hidden h-11 w-full max-w-3xl text-navy-600 lg:block" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
             <path d="M25 0 C25 7 50 3 50 9 M75 0 C75 7 50 3 50 9 M50 9 V12" fill="none" stroke="currentColor" stroke-width="0.35" opacity="0.35" />
-            <path d="M25 0 C25 7 50 3 50 9 M75 0 C75 7 50 3 50 9 M50 9 V12" fill="none" stroke="var(--color-brass)" stroke-width="0.5" class="path-fork-flow" />
+            <path d="M25 0 C25 7 50 3 50 9 M75 0 C75 7 50 3 50 9 M50 9 V12" fill="none" stroke="var(--color-beacon)" stroke-width="0.5" class="path-fork-flow" />
           </svg>
           <span class="mt-2 block h-8 w-px bg-navy-600/30 lg:hidden"></span>
           <div class="path-outcome inline-flex items-center gap-2.5 rounded-full border border-navy/20 bg-navy px-6 py-3 shadow-lg shadow-navy/25">
@@ -478,13 +483,12 @@ const faqLd = {
       width: 8px;
       height: 8px;
       border-radius: 9999px;
-      background: var(--color-brass);
-      box-shadow: 0 0 12px 3px color-mix(in srgb, var(--color-brass) 55%, transparent);
+      background: var(--color-beacon);
+      box-shadow: 0 0 12px 3px color-mix(in srgb, var(--color-beacon) 60%, transparent);
       animation: path-comet 3.4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
     }
     .path-timeline--ondark::after {
-      background: var(--color-brass-soft);
-      box-shadow: 0 0 12px 3px color-mix(in srgb, var(--color-brass-soft) 60%, transparent);
+      box-shadow: 0 0 14px 4px color-mix(in srgb, var(--color-beacon) 65%, transparent);
       animation-delay: 1.1s;
     }
     /* Flowing dashes along the fork. */
